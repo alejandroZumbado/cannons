@@ -26,7 +26,9 @@ public static class Haptics
     /// <summary>Vibra `milliseconds` (10-40 = toque, 60-100 = golpe).</summary>
     public static void Pulse(long milliseconds)
     {
-        if (neverTrue) Handheld.Vibrate();
+#if UNITY_ANDROID || UNITY_IOS
+        if (neverTrue) Handheld.Vibrate(); // Handheld no existe en WebGL: compilar solo en móvil (build WebGL 11-30 falló sin este #if)
+#endif
         if (!Enabled) return;
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (failed) return;
