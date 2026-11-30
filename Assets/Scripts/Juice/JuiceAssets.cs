@@ -23,6 +23,12 @@ public class JuiceAssets : ScriptableObject
     public GameObject coinPrefab;
     public float coinScale = 1f; // relativo a la escala propia del prefab
 
+    [Tooltip("Esfera del tutorial (Hovl 'Magic shield yellow'): marca qué agarrar y dónde soltar. Sin texto (pedido 2026-11-30).")]
+    public GameObject tutorialHighlight;
+    public float highlightScale = 1.2f;
+    [Tooltip("Altura sobre el punto marcado (cañón o casilla) para que la esfera lo envuelva.")]
+    public float highlightHeight = 0.4f;
+
     static JuiceAssets current;
     static bool searched;
 

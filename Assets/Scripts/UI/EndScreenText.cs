@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Textos creados por código en los paneles de fin de nivel (ganar / perder),
+// Textos creados por código en el panel de victoria (el de derrota no lleva texto desde 11-30),
 // 2026-10-20. Desde 10-21 sin título: el panel ya trae su propio cartel y el
 // número de nivel, y el título se encimaba con ambos. Todo va en la zona vacía
 // bajo los botones. Usan la misma fuente que los botones del panel.
@@ -18,16 +18,6 @@ public static class EndScreenText
 
     // alto 170 (antes 210): entra entre el marco inferior y las etiquetas de los botones (~0.13-0.41 del panel)
     static readonly Vector2 PlateSize = new Vector2(640f, 170f);
-
-    // texto suelto (consejo al perder), centrado a la altura relativa `heightRatio` del panel
-    public static TMP_Text AddLine(Transform panel, string name, float heightRatio, float fontSize, Color color)
-    {
-        var label = CreateText((RectTransform)panel, name, fontSize, color, PanelFont(panel));
-        UiFactory.Anchor(label.rectTransform, new Vector2(0.5f, heightRatio), Vector2.zero,
-                         new Vector2(1150f, fontSize * 3f)); // hasta 2 líneas, dentro del marco
-        IgnoreLayout(label.gameObject);
-        return label;
-    }
 
     // tabla de madera con rótulo chico arriba y valor grande abajo (contraseña del siguiente nivel)
     public static void AddPlate(Transform panel, string name, float heightRatio,

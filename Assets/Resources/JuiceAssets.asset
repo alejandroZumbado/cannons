@@ -18,3 +18,6 @@ MonoBehaviour:
   deathScale: 1
   coinPrefab: {fileID: 3129200342344496425, guid: 3e29573f06c0a7e4fa986fff41de17af, type: 3}
   coinScale: 1
+  tutorialHighlight: {fileID: 6424583148328831481, guid: d2ffbc8b168cdf74a9dbb7c6c1cfdf2f, type: 3}
+  highlightScale: 1.2
+  highlightHeight: 0.4

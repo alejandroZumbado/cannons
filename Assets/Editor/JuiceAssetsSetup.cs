@@ -13,6 +13,7 @@ public static class JuiceAssetsSetup
     const string HitPath = "Assets/Hovl Studio/Magic effects pack/Prefabs/Hits and explosions/Stones hit.prefab";
     const string DeathPath = "Assets/Hovl Studio/Magic effects pack/Prefabs/Hits and explosions/Explosion.prefab";
     const string CoinPath = "Assets/Prefabs/PirateCoin.prefab";
+    const string HighlightPath = "Assets/Hovl Studio/Magic effects pack/Prefabs/Magic shields/Magic shield yellow.prefab";
 
     [MenuItem("Dev/Setup Juice Assets")]
     static void RunFromMenu()
@@ -36,10 +37,11 @@ public static class JuiceAssetsSetup
         if (assets.hitEffect == null) ok &= Assign(ref assets.hitEffect, HitPath);
         if (assets.deathEffect == null) ok &= Assign(ref assets.deathEffect, DeathPath);
         if (assets.coinPrefab == null) ok &= Assign(ref assets.coinPrefab, CoinPath);
+        if (assets.tutorialHighlight == null) ok &= Assign(ref assets.tutorialHighlight, HighlightPath);
 
         EditorUtility.SetDirty(assets);
         AssetDatabase.SaveAssets();
-        Debug.Log($"[JuiceAssetsSetup] {AssetPath}: hit={assets.hitEffect?.name}, death={assets.deathEffect?.name}, coin={assets.coinPrefab?.name}");
+        Debug.Log($"[JuiceAssetsSetup] {AssetPath}: hit={assets.hitEffect?.name}, death={assets.deathEffect?.name}, coin={assets.coinPrefab?.name}, highlight={assets.tutorialHighlight?.name}");
         return ok;
     }
 

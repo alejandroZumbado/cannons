@@ -43,23 +43,9 @@ public static class Loc
         ["game.streak.3"]         = ("Triple!", "¡Triple!"),
         ["game.streak.4"]         = ("Broadside!", "¡Andanada!"),
         ["game.next_password"]    = ("Password for level {0}", "Contraseña del nivel {0}"),
-        // consejos al perder (se elige uno al azar)
-        ["game.tip.merge"]        = ("Tip: drop a cannon on another to merge them and add up their damage",
-                                     "Consejo: suelta un cañón sobre otro para fusionarlos y sumar su daño"),
-        ["game.tip.move"]         = ("Tip: placed cannons can be dragged to another column",
-                                     "Consejo: los cañones colocados se pueden arrastrar a otra columna"),
-        ["game.tip.block"]        = ("Tip: a cannon only hits the closest pirate in its column",
-                                     "Consejo: un cañón solo le pega al pirata más cercano de su columna"),
         // selector de niveles
         ["levels.button"]         = ("Levels", "Niveles"),
         ["levels.title"]          = ("Choose a level", "Elige un nivel"),
-        // tutorial
-        ["tutorial.drag"]         = ("Drag the cannon from the barrel to a front slot",
-                                     "Arrastra el cañón del barril a una casilla del frente"),
-        ["tutorial.merge"]        = ("Strong pirate! Drop a cannon on another to merge them: their damage adds up",
-                                     "¡Pirata fuerte! Suelta un cañón sobre otro para fusionarlos: su daño se suma"),
-        ["tutorial.move"]         = ("Danger! Placed cannons can be dragged to another column",
-                                     "¡Peligro! Los cañones colocados se pueden arrastrar a otra columna"),
     };
 
     // textos de escena que no son exactamente una entrada de la tabla -> su clave

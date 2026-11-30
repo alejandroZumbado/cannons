@@ -120,6 +120,7 @@ public class CannonManagement : MonoBehaviour
         dragPlane = new Plane(Vector3.up, transform.position);
         mousePosition = transform.position - GetMouseOnDragPlane();
         ShowIcon(); // pasa a modo icono mientras se arrastra
+        manager.SetDragged(this);
     }
 
     private void OnMouseDrag()
@@ -131,6 +132,7 @@ public class CannonManagement : MonoBehaviour
 
     private void OnMouseUp()
     {
+        manager.SetDragged(null); // siempre, aun fuera de fase: nunca queda "agarrado" de más
         if (!manager.canDrag) return; // ignora soltar fuera de fase de agarre
 
         ReceiptCannon targetSlot = manager.FindSlotAt(GetBounds());

@@ -185,6 +185,10 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // cañón que el jugador tiene agarrado ahora (null = ninguno); lo usa TutorialHints para marcar dónde soltarlo
+    public CannonManagement DraggedCannon { get; private set; }
+    public void SetDragged(CannonManagement cannon) => DraggedCannon = cannon;
+
     // veces que el jugador movió un cañón ya colocado a otra casilla (lo usa TutorialHints)
     public int CannonMoves { get; private set; }
     public void RegisterCannonMove() => CannonMoves++;
