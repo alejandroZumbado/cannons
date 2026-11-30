@@ -21,7 +21,8 @@ public static class Sfx
     static AudioSource[] sources;
     static int nextSource;
 
-    public static void Play(SfxId id, float volume = 1f)
+    // pitch > 0 = tono fijo (p. ej. racha que sube); 0 = variación aleatoria normal
+    public static void Play(SfxId id, float volume = 1f, float pitch = 0f)
     {
         float now = Time.unscaledTime;
         if (LastPlayed.TryGetValue(id, out float last) && now - last < MinRepeatGap) return;
@@ -31,7 +32,7 @@ public static class Sfx
         if (clip == null) return; // ya avisado al cargar
 
         AudioSource source = NextSource();
-        source.pitch = 1f + Random.Range(-PitchJitter, PitchJitter);
+        source.pitch = pitch > 0f ? pitch : 1f + Random.Range(-PitchJitter, PitchJitter);
         source.PlayOneShot(clip, volume);
     }
 

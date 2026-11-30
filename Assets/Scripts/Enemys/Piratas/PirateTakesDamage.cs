@@ -18,7 +18,7 @@ public class PirateTakesDamage : MonoBehaviour
         {
             int damage = other.GetComponent<BulletDamage>().Damage;
 
-            pirate.TakeDamage(damage);
+            pirate.TakeDamage(damage, other.transform.position);
             Destroy(other.gameObject);
         }
     }

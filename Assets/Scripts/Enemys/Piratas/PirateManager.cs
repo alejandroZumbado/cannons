@@ -26,7 +26,10 @@ public class PirateManager : MonoBehaviour
         animatorManager.PlayIdle();
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage) => TakeDamage(damage, transform.position + Vector3.up);
+
+    // `impact` = donde pegó la bala: ahí salen las astillas/humo (CombatJuice)
+    public void TakeDamage(int damage, Vector3 impact)
     {
         hp -= damage;
         SetHp(hp);
@@ -34,6 +37,8 @@ public class PirateManager : MonoBehaviour
         // número de daño sobre el indicador de vida (rojo claro, legible sobre el agua)
         FloatingText.Spawn(uiHp.transform.position, "-" + damage, new Color(1f, 0.4f, 0.35f));
         Sfx.Play(hp <= 0 ? SfxId.Death : SfxId.Hit);
+        if (hp <= 0) CombatJuice.Kill(impact);
+        else CombatJuice.Hit(impact);
         if (hp <= 0)
         {
             manager.RemovePirate(this);

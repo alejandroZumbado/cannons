@@ -81,6 +81,8 @@ public class GameManager : MonoBehaviour
     public void RemovePirate(PirateManager pirate)
     {
         pirates.Remove(pirate);
+        volleyKills++;
+        if (volleyKills >= 2) ShowStreak(pirate.transform.position);
         if (pirates.Count == 0 && _level != null && round >= _level.filas.Count)
             Win();
     }
@@ -93,6 +95,7 @@ public class GameManager : MonoBehaviour
         LevelManager.Instance?.LevelCompleted();
         PortalSdk.GameplayStop();
         AudioManager.PlayWinLvl();
+        CelebrateWin();
         Invoke(nameof(ShowWinDelayed), 1.5f);
     }
 
@@ -105,6 +108,7 @@ public class GameManager : MonoBehaviour
         canDrag = false;
         AudioManager.PlayLoseLvl();
         PortalSdk.GameplayStop();
+        CombatJuice.Lose();
         Invoke(nameof(ShowGameOverDelayed), 1.5f);
     }
 
@@ -118,6 +122,34 @@ public class GameManager : MonoBehaviour
     }
     public CannonCreator SpawnCannon() => spawnCannon;
 
+    // ─── juice (2026-11-30): solo visual/sonoro, no cambia reglas ───
+
+    int volleyKills; // piratas muertos en la andanada actual (desde el último GameFlow2)
+    const float StreakFontSize = 96f;
+    static readonly Color StreakColor = new Color(1f, 0.6f, 0.15f); // naranja fuego: distinto del dorado de fusión
+
+    // "¡Doble!" / "¡Triple!" / "¡Andanada!" sobre el pirata que completó la racha
+    void ShowStreak(Vector3 piratePosition)
+    {
+        string key = volleyKills == 2 ? "game.streak.2" : volleyKills == 3 ? "game.streak.3" : "game.streak.4";
+        FloatingText.Spawn(piratePosition + Vector3.up * 2.5f, Loc.T(key), StreakColor, StreakFontSize);
+        Sfx.Play(SfxId.Merge, 1f, 1f + 0.12f * (volleyKills - 1)); // tono sube con la racha
+        CameraShake.Shake(0.08f + 0.03f * volleyKills, 0.3f);
+    }
+
+    // lluvia de monedas sobre la fila de cañones; más grande en los niveles pico
+    void CelebrateWin()
+    {
+        if (slots == null || slots.Length == 0) return;
+        Vector3 center = Vector3.zero;
+        foreach (ReceiptCannon slot in slots) center += slot.transform.position;
+        center /= slots.Length;
+        float halfWidth = 0.5f;
+        foreach (ReceiptCannon slot in slots)
+            halfWidth = Mathf.Max(halfWidth, Vector3.Distance(center, slot.transform.position) + 0.5f);
+        CombatJuice.Celebrate(this, center, halfWidth, _level != null && _level.isHard);
+    }
+
     // busca el slot cuya area se superpone con el area del cañon soltado, o null si no hay ninguno
     public ReceiptCannon FindSlotAt(Bounds cannonBounds)
     {
@@ -130,6 +162,7 @@ public class GameManager : MonoBehaviour
     public void GameFlow2()
     {
         canDrag = false; // bloquea drag al entrar en fase de acción
+        volleyKills = 0; // racha nueva por cada andanada
         foreach (CannonManagement cannon in cannons)
         {
             cannon.Shoot();

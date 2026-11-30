@@ -52,6 +52,7 @@ public class CannonManagement : MonoBehaviour
         PunchScale.Play(transform);
         FloatingText.Spawn(transform.position, "x" + damage, new Color(1f, 0.85f, 0.2f)); // dorado = poder
         Sfx.Play(SfxId.Merge);
+        CombatJuice.Merge();
     }
 
     public void SetManager(GameManager newManager) => manager = newManager;

@@ -38,6 +38,10 @@ public static class Loc
         ["game.volume"]           = ("Volume", "Volumen"),
         ["game.close"]            = ("Close", "Cerrar"),
         ["game.campaign_done"]    = ("You beat every level!\nMore coming soon.", "¡Completaste todos los niveles!\nPronto habrá más."),
+        // rachas: varios piratas muertos en la misma andanada (2026-11-30). "Andanada" = broadside, término naval
+        ["game.streak.2"]         = ("Double!", "¡Doble!"),
+        ["game.streak.3"]         = ("Triple!", "¡Triple!"),
+        ["game.streak.4"]         = ("Broadside!", "¡Andanada!"),
         ["game.next_password"]    = ("Password for level {0}", "Contraseña del nivel {0}"),
         // consejos al perder (se elige uno al azar)
         ["game.tip.merge"]        = ("Tip: drop a cannon on another to merge them and add up their damage",

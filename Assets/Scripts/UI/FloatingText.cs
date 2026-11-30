@@ -18,18 +18,21 @@ public class FloatingText : MonoBehaviour
     Color baseColor;
     float age;
 
-    public static void Spawn(Vector3 worldPosition, string text, Color color)
+    public static void Spawn(Vector3 worldPosition, string text, Color color) => Spawn(worldPosition, text, color, FontSize);
+
+    // fontSize mayor para avisos grandes (rachas, ver GameManager.ShowStreak)
+    public static void Spawn(Vector3 worldPosition, string text, Color color, float fontSize)
     {
         if (Camera.main == null) return; // sin cámara no hay a dónde proyectar
         if (canvas == null) canvas = UiFactory.CreateOverlayCanvas("FloatingTextCanvas", SortingOrder, clickable: false);
 
-        TMP_Text label = UiFactory.CreateLabel(canvas, "FloatingText", FontSize);
+        TMP_Text label = UiFactory.CreateLabel(canvas, "FloatingText", fontSize);
         label.text = text;
         label.color = color;
         label.fontStyle = FontStyles.Bold;
         label.outlineWidth = 0.25f;        // borde negro: se lee sobre el agua y la arena
         label.outlineColor = Color.black;
-        label.rectTransform.sizeDelta = new Vector2(300, 100);
+        label.rectTransform.sizeDelta = new Vector2(fontSize * 7f, fontSize * 1.6f); // ancho para "¡Andanada!"
 
         var floating = label.gameObject.AddComponent<FloatingText>();
         floating.worldAnchor = worldPosition;
