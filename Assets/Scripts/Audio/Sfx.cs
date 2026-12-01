@@ -7,6 +7,9 @@ public enum SfxId { Shoot, Hit, Death, Place, Merge, Click }
 // Punto único para tocar efectos (2026-10-20): Sfx.Play(SfxId.Shoot).
 // - Clip: Assets/Resources/Sfx/<id en minúsculas> (ej. "shoot.wav") si existe;
 //   si no, el placeholder sintetizado de SfxSynth.
+//   Reales desde 2026-12-01 (Kenney, CC0, sin atribución obligatoria): hit/death/place/merge =
+//   "Impact Sounds", click = "Interface Sounds" click_001 (los click_002-005 duran 10 ms: inaudibles),
+//   shoot = "Sci-fi Sounds" lowFrequency_explosion_001. SfxSynth queda solo como respaldo.
 // - Respeta el volumen general (AudioListener.volume, ver VolumeSettings).
 // - Se crea solo la primera vez que se usa y sobrevive a los cambios de escena.
 public static class Sfx
