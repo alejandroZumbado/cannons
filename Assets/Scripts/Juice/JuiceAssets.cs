@@ -25,7 +25,8 @@ public class JuiceAssets : ScriptableObject
 
     [Tooltip("Esfera del tutorial (Hovl 'Magic shield yellow'): marca qué agarrar y dónde soltar. Sin texto (pedido 2026-11-30).")]
     public GameObject tutorialHighlight;
-    public float highlightScale = 1.2f;
+    // Prefab Hovl mide ~2.8 u de diámetro (escudo de personaje); 1.2 tapaba 2-3 casillas (feedback 2026-11-30). 0.45 ≈ una casilla.
+    public float highlightScale = 0.45f;
     [Tooltip("Altura sobre el punto marcado (cañón o casilla) para que la esfera lo envuelva.")]
     public float highlightHeight = 0.4f;
 
