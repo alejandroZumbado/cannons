@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Tower-defense game in Unity **6000.3.13f1** ("Cannons"). The player drags cannons onto a 5-column grid to shoot pirates advancing up the columns. Levels 1-500 progress via `PlayerPrefs`, with a password shortcut to jump to any level. Target platforms: PC Windows (mouse) and Android landscape (single-touch, auto-mapped to mouse by Unity — no touch-specific code needed).
+Tower-defense game in Unity **6000.3.29f1** ("Cannons"). The player drags cannons onto a 5-column grid to shoot pirates advancing up the columns. Levels 1-500 progress via `PlayerPrefs`, with a password shortcut to jump to any level. Target platforms: PC Windows (mouse) and Android landscape (single-touch, auto-mapped to mouse by Unity — no touch-specific code needed).
 
 There is no README; this file and the code are the source of truth.
 
