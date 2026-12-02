@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0e4d36822fddba458540247d875dc92, type: 3}
+  m_Name: AtmosphereSet
+  m_EditorClassIdentifier: Assembly-CSharp::AtmosphereSet
+  skyMaterial: {fileID: 2100000, guid: 657871ff5ab1cda4f87e5916798c9e28, type: 2}
+  levelsPerChapter: 25
+  chapters:
+  - name: Amanecer
+    skyTint: {r: 0.55, g: 0.52, b: 0.62, a: 1}
+    groundColor: {r: 0.4, g: 0.38, b: 0.42, a: 1}
+    exposure: 1.2
+    atmosphereThickness: 1.3
+    sunSize: 0.05
+    sunColor: {r: 1, g: 0.84, b: 0.8, a: 1}
+    sunIntensity: 0.9
+    sunEuler: {x: 18, y: -60, z: 0}
+    ambientSky: {r: 0.56, g: 0.56, b: 0.68, a: 1}
+    ambientEquator: {r: 0.52, g: 0.48, b: 0.55, a: 1}
+    ambientGround: {r: 0.26, g: 0.25, b: 0.3, a: 1}
+    fogColor: {r: 0.7, g: 0.75, b: 0.8, a: 1}
+    fogDensity: 0
+  - name: "Mediod\xEDa"
+    skyTint: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    groundColor: {r: 0.37, g: 0.35, b: 0.34, a: 1}
+    exposure: 1.3
+    atmosphereThickness: 1
+    sunSize: 0.04
+    sunColor: {r: 1, g: 0.957, b: 0.839, a: 1}
+    sunIntensity: 1.1
+    sunEuler: {x: 50, y: -30, z: 0}
+    ambientSky: {r: 0.6, g: 0.66, b: 0.78, a: 1}
+    ambientEquator: {r: 0.52, g: 0.52, b: 0.5, a: 1}
+    ambientGround: {r: 0.3, g: 0.28, b: 0.25, a: 1}
+    fogColor: {r: 0.7, g: 0.75, b: 0.8, a: 1}
+    fogDensity: 0
+  - name: Tarde dorada
+    skyTint: {r: 0.56, g: 0.5, b: 0.42, a: 1}
+    groundColor: {r: 0.4, g: 0.36, b: 0.32, a: 1}
+    exposure: 1.2
+    atmosphereThickness: 1.25
+    sunSize: 0.045
+    sunColor: {r: 1, g: 0.86, b: 0.62, a: 1}
+    sunIntensity: 1.05
+    sunEuler: {x: 30, y: 40, z: 0}
+    ambientSky: {r: 0.6, g: 0.6, b: 0.65, a: 1}
+    ambientEquator: {r: 0.56, g: 0.5, b: 0.42, a: 1}
+    ambientGround: {r: 0.3, g: 0.26, b: 0.22, a: 1}
+    fogColor: {r: 0.7, g: 0.75, b: 0.8, a: 1}
+    fogDensity: 0
+  - name: Atardecer
+    skyTint: {r: 0.56, g: 0.46, b: 0.48, a: 1}
+    groundColor: {r: 0.36, g: 0.26, b: 0.26, a: 1}
+    exposure: 1
+    atmosphereThickness: 2.3
+    sunSize: 0.06
+    sunColor: {r: 1, g: 0.56, b: 0.32, a: 1}
+    sunIntensity: 0.9
+    sunEuler: {x: 9, y: 60, z: 0}
+    ambientSky: {r: 0.5, g: 0.4, b: 0.5, a: 1}
+    ambientEquator: {r: 0.55, g: 0.38, b: 0.3, a: 1}
+    ambientGround: {r: 0.22, g: 0.16, b: 0.16, a: 1}
+    fogColor: {r: 0.8, g: 0.5, b: 0.4, a: 1}
+    fogDensity: 0.006
+  - name: Noche de luna
+    skyTint: {r: 0.16, g: 0.22, b: 0.4, a: 1}
+    groundColor: {r: 0.05, g: 0.06, b: 0.1, a: 1}
+    exposure: 0.3
+    atmosphereThickness: 0.6
+    sunSize: 0.025
+    sunColor: {r: 0.6, g: 0.7, b: 1, a: 1}
+    sunIntensity: 0.6
+    sunEuler: {x: 40, y: -120, z: 0}
+    ambientSky: {r: 0.28, g: 0.34, b: 0.52, a: 1}
+    ambientEquator: {r: 0.2, g: 0.23, b: 0.34, a: 1}
+    ambientGround: {r: 0.08, g: 0.09, b: 0.13, a: 1}
+    fogColor: {r: 0.1, g: 0.13, b: 0.22, a: 1}
+    fogDensity: 0.006
+  - name: Tormenta
+    skyTint: {r: 0.32, g: 0.35, b: 0.38, a: 1}
+    groundColor: {r: 0.2, g: 0.21, b: 0.22, a: 1}
+    exposure: 0.65
+    atmosphereThickness: 3
+    sunSize: 0
+    sunColor: {r: 0.72, g: 0.77, b: 0.82, a: 1}
+    sunIntensity: 0.6
+    sunEuler: {x: 60, y: 0, z: 0}
+    ambientSky: {r: 0.4, g: 0.43, b: 0.47, a: 1}
+    ambientEquator: {r: 0.34, g: 0.36, b: 0.38, a: 1}
+    ambientGround: {r: 0.16, g: 0.17, b: 0.18, a: 1}
+    fogColor: {r: 0.36, g: 0.39, b: 0.42, a: 1}
+    fogDensity: 0.01
+  usePeakPreset: 1
+  peakPreset:
+    name: Batalla (pico)
+    skyTint: {r: 0.52, g: 0.38, b: 0.4, a: 1}
+    groundColor: {r: 0.16, g: 0.08, b: 0.08, a: 1}
+    exposure: 0.55
+    atmosphereThickness: 2.8
+    sunSize: 0.08
+    sunColor: {r: 1, g: 0.32, b: 0.24, a: 1}
+    sunIntensity: 0.75
+    sunEuler: {x: 20, y: 80, z: 0}
+    ambientSky: {r: 0.36, g: 0.22, b: 0.26, a: 1}
+    ambientEquator: {r: 0.36, g: 0.2, b: 0.2, a: 1}
+    ambientGround: {r: 0.14, g: 0.07, b: 0.08, a: 1}
+    fogColor: {r: 0.3, g: 0.1, b: 0.1, a: 1}
+    fogDensity: 0.008
