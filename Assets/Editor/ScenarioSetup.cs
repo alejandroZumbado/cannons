@@ -58,10 +58,26 @@ public static class ScenarioSetup
                 new Piece(CatBorg + "99_Ship_L1.prefab", 0.95f, 0.50f, 90f, 0.4f, floats: true),
             },
         },
+        new Layout
+        {
+            name = "Mercado",
+            hideGroups = new[] { "Extras" },
+            pieces = new[]
+            {
+                new Piece(CatBorg + "01_House_5.prefab", 0.76f, 0.58f, 0f, 0.28f),
+                new Piece(CatBorg + "02_Market_Banner_Barrels.prefab", 0.84f, 0.12f, -30f, 0.18f),
+                new Piece(CatBorg + "02_Market_Barrel_Stack_3.prefab", 0.72f, 0.10f, -20f, 0.2f),
+                new Piece(CatBorg + "02_Market_Barrel_WithCrane.prefab", 0.73f, 0.24f, 40f, 0.2f),
+                new Piece(CatBorg + "02_Market_Crate_1.prefab", 0.12f, 0.12f, 15f, 0.26f),
+                new Piece(CatBorg + "02_Market_Crate_3.prefab", 0.20f, 0.05f, -10f, 0.26f),
+                new Piece(CatBorg + "02_Market_Sack_Stack.prefab", 0.06f, 0.24f, 30f, 0.28f),
+                new Piece(CatBorg + "02_Market_Sack_Single.prefab", 0.28f, 0.02f, 0f, 0.28f),
+            },
+        },
     };
 
-    // Capítulo -> escenario. 0 = Playa (decor base). Piloto: solo capítulos 4-5 (niveles 76-125) en Puerto.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);
