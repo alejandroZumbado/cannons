@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7128092e8e5c3548aeae31d4430f6f4, type: 3}
+  m_Name: ScenarioSet
+  m_EditorClassIdentifier: Assembly-CSharp::ScenarioSet
+  scenarios:
+  - name: Playa
+    decorPrefab: {fileID: 0}
+    hideGroups: []
+  - name: Puerto
+    decorPrefab: {fileID: 928621430102072870, guid: 95e7d626d1081594f85ce3ca872eaa87, type: 3}
+    hideGroups:
+    - Extras
+  chapterScenario: 0000000000000000000000000100000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

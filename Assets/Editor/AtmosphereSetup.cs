@@ -185,7 +185,8 @@ public static class AtmosphereSetup
         return true;
     }
 
-    static void Capture(Camera cam, string path)
+    /// <summary>Renderiza la cámara a un PNG 960x540 (también lo usa ScenarioSetup).</summary>
+    internal static void Capture(Camera cam, string path)
     {
         const int w = 960, h = 540;
         var rt = new RenderTexture(w, h, 24);

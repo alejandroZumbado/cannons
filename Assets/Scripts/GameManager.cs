@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
         slots = FindObjectsByType<ReceiptCannon>(FindObjectsSortMode.None);
         int position = LevelManager.Instance != null ? LevelManager.Instance.CurrentLevelPosition : 0;
         AtmosphereDirector.Apply(_level, position); // cielo/luz por capítulo (solo visual)
+        ScenarioDirector.Apply(position);           // decor del lugar del viaje (solo visual)
         gameObject.AddComponent<TutorialHints>().Init(this, _level, position); // se apaga solo si no hay nada que enseñar
         gameObject.AddComponent<PauseHotkey>().Init(this); // Esc / atrás de Android = pausa
         nextRound();
