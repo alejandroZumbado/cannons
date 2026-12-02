@@ -55,4 +55,12 @@ Every round you get a new cannon. Place it in the right column, move it when the
 - **Description:** use "English > Full description" above (web: drop the "plays offline" bullet).
 - **Covers:** `graphics/crazygames/cover_1920x1080.png`, `cover_800x1200.png`, `cover_800x800.png` (regenerate: `python docs/store/make_covers.py`).
 - **Videos (pending, user records):** 2 clips 15-20 s, no sound: 16:9 and 2:3.
+  - Shot plan (2026-12-02). Gameplay from second 0: no logo, menu or intro (portals cut clips that open on menus).
+    1. 0-4 s: mid-level, pirates advancing in 3+ columns, a volley lands (damage numbers, hit particles).
+    2. 4-8 s: drag the new cannon from the barrel to an empty slot, volley fires.
+    3. 8-12 s: merge (drop a cannon on an occupied slot: "x2" pop), the merged cannon kills a tall pirate.
+    4. 12-17 s: a "Double!"/"Triple!" streak, then the last pirate dies and the coin rain plays (a peak level = bigger rain).
+  - Record: Bandicam, Windows build or web in full screen at 1920x1080, mouse cursor hidden if possible. Record ~2 min of play and cut the best 15-20 s.
+  - 2:3 (vertical): same clip, crop a 720x1080 strip centred on the grid (the action is in the middle); check the barrel and the front row stay inside.
+  - Levels: an early one with an HP-4 pirate shows the merge; one with 4-5 busy columns shows the streak.
 - **Build:** zip of the WebGL build folder (`index.html` at zip root), TestLevels empty.

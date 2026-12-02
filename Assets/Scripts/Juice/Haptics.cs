@@ -4,7 +4,7 @@ using UnityEngine;
 /// Vibración corta en Android (2026-11-30). En PC/WebGL no hace nada.
 /// Handheld.Vibrate no sirve: dura ~0.5 s fijo, se siente como notificación,
 /// no como golpe; por eso se llama directo al Vibrator de Android con ms exactos.
-/// Apagable con GameStorage.HapticsKey (por ahora sin botón en el menú).
+/// Apagable con GameStorage.HapticsKey; botón en Pausa > Opciones (HapticsToggle, solo Android).
 /// </summary>
 public static class Haptics
 {
@@ -21,6 +21,13 @@ public static class Haptics
     {
         get => GameStorage.GetInt(GameStorage.HapticsKey, 1) == 1;
         set { GameStorage.SetInt(GameStorage.HapticsKey, value ? 1 : 0); GameStorage.Save(); }
+    }
+
+    /// <summary>Alterna la vibración (botón de Opciones). Al prenderla vibra una vez para que se note.</summary>
+    public static void Toggle()
+    {
+        Enabled = !Enabled;
+        if (Enabled) Pulse(40);
     }
 
     /// <summary>Vibra `milliseconds` (10-40 = toque, 60-100 = golpe).</summary>

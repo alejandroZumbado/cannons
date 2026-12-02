@@ -10,7 +10,11 @@ public class PauseUI : MonoBehaviour
     // dejaría arrastrar en pleno disparo y el turno se ejecutaría dos veces.
     private bool _dragBeforePause;
 
-    void Awake() => gameObject.SetActive(false);
+    void Awake()
+    {
+        HapticsToggle.Install(optionsPanel); // antes de desactivar: el panel ya existe en la escena
+        gameObject.SetActive(false);
+    }
 
     public void Toggle()
     {

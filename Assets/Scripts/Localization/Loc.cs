@@ -37,6 +37,8 @@ public static class Loc
         ["game.retry"]            = ("Retry", "Reintentar"),
         ["game.volume"]           = ("Volume", "Volumen"),
         ["game.close"]            = ("Close", "Cerrar"),
+        ["game.vibration_on"]     = ("Vibration: On", "Vibración: Sí"),
+        ["game.vibration_off"]    = ("Vibration: Off", "Vibración: No"),
         ["game.campaign_done"]    = ("You beat every level!\nMore coming soon.", "¡Completaste todos los niveles!\nPronto habrá más."),
         // rachas: varios piratas muertos en la misma andanada (2026-11-30). "Andanada" = broadside, término naval
         ["game.streak.2"]         = ("Double!", "¡Doble!"),
