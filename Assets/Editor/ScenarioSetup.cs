@@ -39,7 +39,8 @@ public static class ScenarioSetup
     }
 
     // Zonas libres en pantalla (preview 2026-12-02): la grilla ocupa u 0.2-0.65 / v 0.25-0.65 y el barril de
-    // spawn u 0.4 / v 0.12 — nada ahí. Libres: arena derecha (u 0.65-0.85, v 0.1-0.5), abajo-izq (u 0.03-0.3, v 0-0.25), mar (u > 0.85).
+    // spawn u 0.4 / v 0.12 — nada ahí. Libres: arena abajo-der (u 0.68-0.80, v 0-0.25),
+    // abajo-izq (u 0.03-0.3, v 0-0.25), fondo-izq (u 0.33, v 0.67). Los Banner_* de CatBorg son carteles para colgar: no usarlos sueltos. Más a la derecha es mar: ahí solo piezas con floats.
     static readonly Layout[] Layouts =
     {
         new Layout
@@ -48,13 +49,12 @@ public static class ScenarioSetup
             hideGroups = new[] { "Extras" }, // cofres de tesoro: se guardan para el capítulo final
             pieces = new[]
             {
-                new Piece(CatBorg + "03_FishermanHouse_FishermanStand_3.prefab", 0.78f, 0.40f, -30f, 0.3f),
+                new Piece(CatBorg + "03_FishermanHouse_FishermanStand_3.prefab", 0.78f, 0.40f, -30f, 0.3f, floats: true),
                 new Piece(CatBorg + "03_FishermanHouse_FishermanStand_1.prefab", 0.72f, 0.20f, -20f, 0.3f),
-                new Piece(CatBorg + "03_FishermanHouse_Banner_BigFish.prefab", 0.50f, 0.74f, 0f, 0.3f),
                 new Piece(CatBorg + "03_FishermanHouse_Bucket_Fishes.prefab", 0.14f, 0.10f, 20f, 0.45f),
                 new Piece(CatBorg + "03_FishermanHouse_Bucket_Empty.prefab", 0.22f, 0.05f, 0f, 0.45f),
                 new Piece(CatBorg + "03_FishermanHouse_FishTrap.prefab", 0.07f, 0.22f, 60f, 0.45f),
-                new Piece(CatBorg + "03_FishermanHouse_FishermanCart.prefab", 0.88f, 0.10f, 30f, 0.3f),
+                new Piece(CatBorg + "03_FishermanHouse_FishermanCart.prefab", 0.78f, 0.05f, 30f, 0.3f),
                 new Piece(CatBorg + "99_Ship_L1.prefab", 0.95f, 0.50f, 90f, 0.4f, floats: true),
             },
         },
@@ -64,9 +64,9 @@ public static class ScenarioSetup
             hideGroups = new[] { "Extras" },
             pieces = new[]
             {
-                new Piece(CatBorg + "01_House_5.prefab", 0.76f, 0.58f, 0f, 0.28f),
-                new Piece(CatBorg + "02_Market_Banner_Barrels.prefab", 0.84f, 0.12f, -30f, 0.18f),
-                new Piece(CatBorg + "02_Market_Barrel_Stack_3.prefab", 0.72f, 0.10f, -20f, 0.2f),
+                new Piece(CatBorg + "01_House_5.prefab", 0.33f, 0.67f, 0f, 0.2f),
+                new Piece(CatBorg + "02_Market_Barrel_Single_Closed.prefab", 0.77f, 0.05f, -30f, 0.3f),
+                new Piece(CatBorg + "02_Market_Barrel_Stack_3.prefab", 0.69f, 0.11f, -20f, 0.2f),
                 new Piece(CatBorg + "02_Market_Barrel_WithCrane.prefab", 0.73f, 0.24f, 40f, 0.2f),
                 new Piece(CatBorg + "02_Market_Crate_1.prefab", 0.12f, 0.12f, 15f, 0.26f),
                 new Piece(CatBorg + "02_Market_Crate_3.prefab", 0.20f, 0.05f, -10f, 0.26f),
@@ -74,10 +74,24 @@ public static class ScenarioSetup
                 new Piece(CatBorg + "02_Market_Sack_Single.prefab", 0.28f, 0.02f, 0f, 0.28f),
             },
         },
+        new Layout
+        {
+            name = "FabricaCanones",
+            hideGroups = new[] { "Extras" },
+            // Sin cañones enteros de decor: se confundirían con los que el jugador arrastra.
+            pieces = new[]
+            {
+                new Piece(CatBorg + "04_CannonShop_Cannon_Mold_Empty.prefab", 0.76f, 0.06f, -20f, 0.22f),
+                new Piece(CatBorg + "04_CannonShop_CannonBalls_Crate.prefab", 0.69f, 0.13f, 20f, 0.26f),
+                new Piece(CatBorg + "04_CannonShop_CannonBall_Stack_2.prefab", 0.73f, 0.24f, 0f, 0.26f),
+                new Piece(CatBorg + "04_CannonShop_Cannon_Mold_Crashed.prefab", 0.15f, 0.10f, 15f, 0.22f),
+                new Piece(CatBorg + "04_CannonShop_CannonBall_Stack.prefab", 0.25f, 0.05f, 0f, 0.35f),
+            },
+        },
     };
 
     // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);
@@ -157,6 +171,7 @@ public static class ScenarioSetup
             float faceCamera = cam.transform.eulerAngles.y + 180f;
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, faceCamera + p.face, 0f));
             go.transform.localScale = Vector3.one * p.scale;
+            if (!p.floats) RestOnGround(go);
             // Decor puro: sin colliders, así nunca se roba un click del drag de cañones (ver gotcha de ReceiptCannon).
             foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
         }
@@ -164,6 +179,16 @@ public static class ScenarioSetup
         Object.DestroyImmediate(root);
         EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single); // descartar cambios de la escena
         return prefab;
+    }
+
+    // El pivote de varios modelos CatBorg no está en la base: sin esto flotan o se hunden.
+    static void RestOnGround(GameObject go)
+    {
+        var renderers = go.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return;
+        float bottom = float.MaxValue;
+        foreach (var r in renderers) bottom = Mathf.Min(bottom, r.bounds.min.y);
+        go.transform.position += Vector3.up * (GroundY - bottom);
     }
 
     // Punto de la pantalla (viewport) proyectado al plano horizontal y. La cámara de Game mira hacia abajo, así que siempre corta.
