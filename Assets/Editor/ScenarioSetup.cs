@@ -55,6 +55,7 @@ public static class ScenarioSetup
     const string Models = "Assets/Scenarios/Models/";
     const string PaletteMaterialPath = "Assets/Scenes/CatBorg Studio/3D Pirates Lowpoly Pack/Materials/M_Imphenzia_LowPollyStyle.mat";
     const string GlowMaterialPath = "Assets/Scenarios/Models/LanternGlow.mat";
+    const string MoltenMaterialPath = "Assets/Scenarios/Models/MoltenGlow.mat";
     const float OnGround = float.NaN; // apoyar en la altura real del terreno en ese (x, z)
     const float Sand = 0.72f; // arena de la orilla derecha (medida; GroundY es la del centro de la isla)
     const float Deck = 0.96f; // cara de arriba del muelle: DECK_Y en ArtSource/harbour/harbour.py
@@ -86,9 +87,8 @@ public static class ScenarioSetup
                 new Placed(Models + "Harbour_Rowboat.obj", -2.8f, 0.5f, -3.95f, 5f, 1f, baseAtPivot: true) { sways = true },
                 new Placed(Models + "Harbour_Gull.obj", -2.26f, 1.165f, -3.09f, 195f, 1.35f, baseAtPivot: true),
                 new Placed(Models + "Harbour_Gull.obj", -2.19f, 1.185f, -5.07f, -140f, 1.35f, baseAtPivot: true),
-                // playa izquierda: bote varado y carro del pescador
+                // playa izquierda: bote varado
                 new Placed(Models + "Harbour_Rowboat.obj", -3.85f, 0.83f, 5.0f, 55f, 1f, baseAtPivot: true),
-                new Placed(CatBorg + "03_FishermanHouse_FishermanCart.prefab", -2.95f, 1.04f, 5.3f, 150f, 0.24f),
                 new Placed(CatBorg + "03_FishermanHouse_Bucket_Fishes.prefab", -3.95f, 0.77f, 4.2f, 0f, 0.28f),
             },
         },
@@ -104,9 +104,8 @@ public static class ScenarioSetup
                 new Placed(Models + "Market_StallCloth.obj", 3.5f, OnGround, 2.2f, -86f, 1.1f, baseAtPivot: true),
                 new Placed(Models + "Market_StallSpice.obj", 3.5f, OnGround, 0.5f, -94f, 1.1f, baseAtPivot: true),
                 new Placed(Models + "Market_StallFruit.obj", 3.3f, OnGround, -1.2f, -102f, 1.1f, baseAtPivot: true),
-                new Placed(CatBorg + "01_House_1.prefab", 5.2f, OnGround, 3.2f, 94f, 0.36f),
-                new Placed(CatBorg + "01_House_3.prefab", 5.2f, OnGround, -0.3f, 86f, 0.36f),
-                new Placed(CatBorg + "02_Market_Banner_Barrels.prefab", 5.2f, 2.1f, -0.3f, 176f, 0.32f),
+                new Placed(CatBorg + "01_House_1.prefab", 5.3f, OnGround, 3.2f, 94f, 0.46f),
+                new Placed(CatBorg + "01_House_3.prefab", 5.3f, OnGround, -0.3f, 86f, 0.46f),
                 new Placed(Models + "Harbour_Pennants.obj", 3.1f, 2.35f, 3.0f, 90f, 1f, baseAtPivot: true),
                 new Placed(Models + "Market_Quay.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
                 new Placed(Models + "Market_Crane.obj", -1.0f, 0.93f, -2.75f, 60f, 1f, baseAtPivot: true),
@@ -125,15 +124,23 @@ public static class ScenarioSetup
         new Layout
         {
             name = "FabricaCanones",
-            hideGroups = new[] { "Extras" },
-            // Sin cañones enteros de decor: se confundirían con los que el jugador arrastra.
-            pieces = new[]
+            hideGroups = new[] { "Extras", "Arboles" },
+            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: herrería, horno y carbonera
+            // Fundición detrás de la grilla + patio de colada en la orilla derecha.
+            // Sin cañones enteros de decor: se confundirían con los que el jugador arrastra (en los moldes solo va la silueta).
+            placed = new[]
             {
-                new Piece(CatBorg + "04_CannonShop_Cannon_Mold_Empty.prefab", 0.76f, 0.06f, -20f, 0.22f),
-                new Piece(CatBorg + "04_CannonShop_CannonBalls_Crate.prefab", 0.69f, 0.13f, 20f, 0.26f),
-                new Piece(CatBorg + "04_CannonShop_CannonBall_Stack_2.prefab", 0.73f, 0.24f, 0f, 0.26f),
-                new Piece(CatBorg + "04_CannonShop_Cannon_Mold_Crashed.prefab", 0.15f, 0.10f, 15f, 0.22f),
-                new Piece(CatBorg + "04_CannonShop_CannonBall_Stack.prefab", 0.25f, 0.05f, 0f, 0.35f),
+                new Placed(Models + "Foundry_Smithy.obj", 3.45f, OnGround, 3.5f, -80f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Foundry_Furnace.obj", 3.7f, OnGround, 1.3f, -90f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Foundry_CoalBin.obj", 3.3f, OnGround, -0.9f, -100f, 1.1f, baseAtPivot: true),
+                new Placed(CatBorg + "01_House_3.prefab", 5.3f, OnGround, -0.9f, 86f, 0.46f),
+                new Placed(Models + "Foundry_Yard.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Foundry_Casting.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Harbour_Lantern.obj", -2.95f, 0.93f, -3.1f, 90f, 1f, baseAtPivot: true),
+                new Placed(CatBorg + "04_CannonShop_CannonBall_Stack.prefab", -2.75f, 0.93f, -2.15f, 0f, 0.3f),
+                new Placed(Models + "Foundry_OreCart.obj", -4.0f, OnGround, 4.5f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Foundry_Anvil.obj", -3.8f, OnGround, -1.65f, -60f, 1f, baseAtPivot: true),
+                new Placed(CatBorg + "04_CannonShop_CannonBalls_Crate.prefab", -4.3f, OnGround, -1.6f, 20f, 0.22f),
             },
         },
     };
@@ -334,7 +341,10 @@ public static class ScenarioSetup
         foreach (var r in go.GetComponentsInChildren<MeshRenderer>())
         {
             bool glow = r.name.StartsWith("Glow");
-            r.sharedMaterial = glow ? GlowMaterial() : palette;
+            bool molten = r.name.StartsWith("GlowMolten"); // hierro fundido y brasas: más naranja que un farol
+            r.sharedMaterial = !glow ? palette : molten
+                ? GlowMaterial(MoltenMaterialPath, new Color(1f, 0.5f, 0.12f))
+                : GlowMaterial(GlowMaterialPath, new Color(1f, 0.8f, 0.42f));
             if (!glow) continue;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var lightGo = new GameObject("LanternLight");
@@ -342,18 +352,18 @@ public static class ScenarioSetup
             lightGo.transform.position = r.bounds.center;
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = new Color(1f, 0.66f, 0.3f);
+            light.color = molten ? new Color(1f, 0.45f, 0.15f) : new Color(1f, 0.66f, 0.3f);
             light.range = 2.6f;
             light.intensity = 1.6f;
         }
     }
 
-    static Material GlowMaterial()
+    static Material GlowMaterial(string path, Color color)
     {
-        var mat = AssetDatabase.LoadAssetAtPath<Material>(GlowMaterialPath);
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat != null) return mat;
-        mat = new Material(Shader.Find("Unlit/Color")) { color = new Color(1f, 0.8f, 0.42f) };
-        AssetDatabase.CreateAsset(mat, GlowMaterialPath);
+        mat = new Material(Shader.Find("Unlit/Color")) { color = color };
+        AssetDatabase.CreateAsset(mat, path);
         return mat;
     }
 

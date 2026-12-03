@@ -130,7 +130,7 @@ public static class AtmosphereSetup
             exposure = 1.2f, atmosphereThickness = 1.3f, sunSize = 0.05f,
             sunColor = new Color(1f, 0.84f, 0.8f), sunIntensity = 1.15f, sunEuler = new Vector3(40f, -60f, 0f),
             ambientSky = new Color(0.56f, 0.56f, 0.68f), ambientEquator = new Color(0.52f, 0.48f, 0.55f), ambientGround = new Color(0.26f, 0.25f, 0.3f),
-            fogDensity = 0f,
+            fogColor = new Color(0.96f, 0.8f, 0.74f), fogDensity = 0.004f,
         },
         new AtmospherePreset
         {
@@ -139,16 +139,16 @@ public static class AtmosphereSetup
             exposure = 1.3f, atmosphereThickness = 1f, sunSize = 0.04f,
             sunColor = new Color(1f, 0.957f, 0.839f), sunIntensity = 1.1f, sunEuler = new Vector3(50f, -30f, 0f),
             ambientSky = new Color(0.6f, 0.66f, 0.78f), ambientEquator = new Color(0.52f, 0.52f, 0.5f), ambientGround = new Color(0.3f, 0.28f, 0.25f),
-            fogDensity = 0f,
+            fogColor = new Color(0.78f, 0.89f, 0.97f), fogDensity = 0.004f,
         },
         new AtmospherePreset
         {
             name = "Tarde dorada",
             skyTint = new Color(0.56f, 0.5f, 0.42f), groundColor = new Color(0.4f, 0.36f, 0.32f),
             exposure = 1.2f, atmosphereThickness = 1.25f, sunSize = 0.045f,
-            sunColor = new Color(1f, 0.86f, 0.62f), sunIntensity = 1.05f, sunEuler = new Vector3(30f, 40f, 0f),
+            sunColor = new Color(1f, 0.86f, 0.62f), sunIntensity = 1.05f, sunEuler = new Vector3(33f, -20f, 0f),
             ambientSky = new Color(0.6f, 0.6f, 0.65f), ambientEquator = new Color(0.56f, 0.5f, 0.42f), ambientGround = new Color(0.3f, 0.26f, 0.22f),
-            fogDensity = 0f,
+            fogColor = new Color(0.98f, 0.85f, 0.66f), fogDensity = 0.004f,
         },
         new AtmospherePreset
         {

@@ -18,6 +18,12 @@ DARK, BROWN, WOOD, TAN = (7, 4), (6, 4), (5, 4), (4, 4)
 WARM, OAK, PALE, CREAM = (7, 3), (6, 3), (5, 3), (4, 3)
 ROPE, YELLOW, ORANGE = (4, 2), (0, 3), (1, 3)
 
+WHITE, SILVER, GREY, STONE, SLATE, BLACK = (0, 0), (2, 0), (3, 0), (4, 0), (5, 0), (7, 0)
+RED, DEEPRED, BLUE, NAVY = (2, 2), (3, 2), (2, 1), (3, 1)
+LIME, GREEN, LEAF = (5, 1), (6, 1), (7, 1)
+GOLD, MUSTARD, CLAY, RUST = (6, 2), (7, 2), (3, 4), (3, 3)
+LINEN = (4, 2)
+
 rng = random.Random(7)
 
 
@@ -130,6 +136,49 @@ class Model:
         return obj
 
 
+def ball(m, c, r, color, squash=1.):
+    """Fruta: esfera facetada barata."""
+    m.tube([(c[0], c[1] + r * squash * y, c[2]) for y in (-.95, -.45, .45, .95)],
+           [r * .35, r * .95, r * .95, r * .35], color, sides=6, twist=rng.random())
+
+
+def lathe(m, c, profile, color, sides=10, cap=None):
+    """Pieza torneada: profile = [(radio, altura), ...] desde abajo."""
+    m.tube([(c[0], c[1] + y, c[2]) for _, y in profile], [r for r, _ in profile], color, sides=sides, cap_color=cap)
+
+
+def stone_quay(m, x0, x1, z0, z1, top, stones):
+    """Plataforma de losas con muro hacia el mar (coordenadas de Game; z1 < z0). Devuelve el z real del borde."""
+    z, row = z0, 0
+    while z > z1 + .05:                    # losas
+        d = rng.uniform(.27, .34)
+        x = x0 - (.18 if row % 2 else 0)
+        while x < x1 - .1:
+            w = min(rng.uniform(.34, .58), x1 - x + .06)
+            left = max(x, x0)
+            m.box(((left + x + w) / 2, top - .06 + rng.uniform(-.01, .01), z - d / 2), (x + w - left - .016, .12, d - .016), rng.choice(stones),
+                  chamfer=.016, edge=GREY, jitter=.006, pitch=rng.uniform(-.6, .6), roll=rng.uniform(-.6, .6))
+            x += w
+        z -= d
+        row += 1
+    end = z
+    for course in range(3):                 # muro que se ve del lado del mar y de los extremos
+        y = top - .2 - course * .17
+        shade = [STONE, SLATE, SLATE] if course < 2 else [SLATE, (6, 0)]
+        x = x0
+        while x < x1 - .12:
+            w = min(rng.uniform(.28, .46), x1 - x)
+            m.box((x + w / 2, y, end + .13), (w - .012, .16, .26), rng.choice(shade), chamfer=.014, edge=GREY, jitter=.008)
+            x += w
+        for xe in (x0 + .12, x1 - .05):
+            zz = z0 - .02
+            while zz > end + .25:
+                w = rng.uniform(.26, .4)
+                m.box((xe, y, zz - w / 2), (.25, .16, w - .012), rng.choice(shade), chamfer=.014, edge=GREY, jitter=.008)
+                zz -= w
+    return end
+
+
 def palette_material():
     mat = bpy.data.materials.get("Palette")
     if mat:
@@ -147,7 +196,8 @@ def palette_material():
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PALETTE_PNG = os.path.join(ROOT, "Assets/Scenes/CatBorg Studio/3D Pirates Lowpoly Pack/Textures/K4DvOYlE.png")
-OUT = os.path.join(ROOT, "Assets/Scenarios/Models")
+# LOWPOLY_OUT: exportar a otra carpeta para probar sin tocar Assets
+OUT = os.environ.get("LOWPOLY_OUT") or os.path.join(ROOT, "Assets/Scenarios/Models")
 
 
 def export(path, objs):

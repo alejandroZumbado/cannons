@@ -26,6 +26,7 @@ public static class AtmosphereDirector
         ApplySky(set, preset, level);
         ApplySun(preset);
         ApplyAmbientAndFog(preset);
+        ApplyHorizon(preset, level);
         if (preset.rain && set.rainPrefab != null) Object.Instantiate(set.rainPrefab).name = set.rainPrefab.name;
         // Reflejos/sondas por defecto salen del skybox: recalcularlos con el cielo nuevo.
         DynamicGI.UpdateEnvironment();
@@ -52,6 +53,16 @@ public static class AtmosphereDirector
         skyInstance.SetFloat("_AtmosphereThickness", preset.atmosphereThickness);
         skyInstance.SetFloat("_SunSize", preset.sunSize);
         RenderSettings.skybox = skyInstance;
+    }
+
+    // La cámara solo ve una franja de cielo pegada al horizonte, donde el cielo procedural da amarillos y olivas feos.
+    // Con el color de la niebla de fondo, el mar se funde con el cielo. Un Level.skybox propio sí se muestra.
+    static void ApplyHorizon(AtmospherePreset preset, Level level)
+    {
+        var cam = Camera.main;
+        if (cam == null || preset.fogDensity <= 0f || (level != null && level.skybox != null)) return;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = preset.fogColor;
     }
 
     static void ApplySun(AtmospherePreset preset)
