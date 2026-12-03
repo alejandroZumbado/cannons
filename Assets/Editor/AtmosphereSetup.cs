@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Crea Assets/Resources/AtmosphereSet.asset + el material Skybox/Procedural base (2026-12-02).
@@ -47,6 +48,7 @@ public static class AtmosphereSetup
             AssetDatabase.CreateAsset(set, AssetPath);
         }
         if (set.skyMaterial == null) set.skyMaterial = mat;
+        if (set.rainPrefab == null) set.rainPrefab = EnsureRain();
         if (set.chapters == null || set.chapters.Count == 0)
         {
             set.chapters = DefaultChapters();
@@ -57,6 +59,43 @@ public static class AtmosphereSetup
         AssetDatabase.SaveAssets();
         Debug.Log($"[AtmosphereSetup] {AssetPath}: {set.chapters.Count} capítulos de {set.levelsPerChapter} niveles, pico={set.usePeakPreset}");
         return true;
+    }
+
+    // Lluvia barata: un solo sistema de rayitas estiradas sobre la isla, sin colisiones ni luces.
+    static GameObject EnsureRain()
+    {
+        const string path = "Assets/Resources/Atmosphere/Rain.prefab", matPath = "Assets/Resources/Atmosphere/Rain.mat";
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null) return existing;
+
+        var mat = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended"));
+        AssetDatabase.CreateAsset(mat, matPath);
+
+        var go = new GameObject("Rain");
+        go.transform.SetPositionAndRotation(new Vector3(0f, 8f, 1f), Quaternion.Euler(84f, 20f, 0f)); // casi vertical: un poco de viento
+        var ps = go.AddComponent<ParticleSystem>();
+        var main = ps.main;
+        main.startSpeed = 13f;
+        main.startLifetime = 0.65f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.01f, 0.018f);
+        main.startColor = new Color(0.75f, 0.84f, 0.95f, 0.4f);
+        main.maxParticles = 800;
+        main.prewarm = true;
+        var emission = ps.emission;
+        emission.rateOverTime = 1100f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(14f, 13f, 0.1f); // el eje z local apunta hacia abajo
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = mat;
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.03f;
+        r.lengthScale = 1f;
+        r.shadowCastingMode = ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+        Object.DestroyImmediate(go);
+        return prefab;
     }
 
     static Material EnsureMaterial()
@@ -85,10 +124,11 @@ public static class AtmosphereSetup
         new AtmospherePreset
         {
             // Frío y rosado (no naranja): con naranja se confundía con Atardecer y el pico en las previews.
+            // Sol a 40°: más bajo, la sombra del barco grande tapaba toda la cuadrícula (niveles 1-25).
             name = "Amanecer",
             skyTint = new Color(0.55f, 0.52f, 0.62f), groundColor = new Color(0.4f, 0.38f, 0.42f),
             exposure = 1.2f, atmosphereThickness = 1.3f, sunSize = 0.05f,
-            sunColor = new Color(1f, 0.84f, 0.8f), sunIntensity = 0.9f, sunEuler = new Vector3(18f, -60f, 0f),
+            sunColor = new Color(1f, 0.84f, 0.8f), sunIntensity = 1.15f, sunEuler = new Vector3(40f, -60f, 0f),
             ambientSky = new Color(0.56f, 0.56f, 0.68f), ambientEquator = new Color(0.52f, 0.48f, 0.55f), ambientGround = new Color(0.26f, 0.25f, 0.3f),
             fogDensity = 0f,
         },
@@ -134,10 +174,11 @@ public static class AtmosphereSetup
         {
             name = "Tormenta",
             skyTint = new Color(0.32f, 0.35f, 0.38f), groundColor = new Color(0.2f, 0.21f, 0.22f),
-            exposure = 0.65f, atmosphereThickness = 3f, sunSize = 0f,
+            exposure = 0.9f, atmosphereThickness = 0.7f, sunSize = 0f,
             sunColor = new Color(0.72f, 0.77f, 0.82f), sunIntensity = 0.6f, sunEuler = new Vector3(60f, 0f, 0f),
-            ambientSky = new Color(0.4f, 0.43f, 0.47f), ambientEquator = new Color(0.34f, 0.36f, 0.38f), ambientGround = new Color(0.16f, 0.17f, 0.18f),
-            fogColor = new Color(0.36f, 0.39f, 0.42f), fogDensity = 0.01f,
+            ambientSky = new Color(0.46f, 0.5f, 0.55f), ambientEquator = new Color(0.34f, 0.36f, 0.38f), ambientGround = new Color(0.16f, 0.17f, 0.18f),
+            fogColor = new Color(0.4f, 0.45f, 0.5f), fogDensity = 0.022f,
+            rain = true,
         },
     };
 
@@ -189,6 +230,8 @@ public static class AtmosphereSetup
     /// <summary>Renderiza la cámara a un PNG 1280x720 (también lo usa ScenarioSetup).</summary>
     internal static void Capture(Camera cam, string path)
     {
+        // fuera de Play las partículas no avanzan solas
+        foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) ps.Simulate(1f, true, true);
         const int w = 1280, h = 720;
         var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
         var prev = cam.targetTexture;

@@ -33,4 +33,7 @@ public class AtmospherePreset
     [Header("Niebla (0 = sin niebla)")]
     public Color fogColor = new Color(0.7f, 0.75f, 0.8f);
     [Range(0f, 0.1f)] public float fogDensity = 0f;
+
+    [Tooltip("Lluvia sobre la isla (AtmosphereSet.rainPrefab).")]
+    public bool rain;
 }

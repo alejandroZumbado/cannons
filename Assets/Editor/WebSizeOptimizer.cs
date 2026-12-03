@@ -17,6 +17,9 @@ public static class WebSizeOptimizer
 {
     const int MaxTextureSize = 2048;
     const int CrunchQuality = 50; // 0-100; 50 = default de Unity, buen equilibrio peso/calidad
+    // Piratas y monedas se ven de ~120 px: más textura que esta solo suma descarga (2026-12-02).
+    const int SmallOnScreenSize = 512;
+    static readonly string[] SmallOnScreenFolders = { "Assets/Pirate/", "Assets/DavePixel/" };
     static readonly string[] Platforms = { "WebGL", "Android" };
 
     [MenuItem("Dev/Optimize Web Size")]
@@ -44,7 +47,9 @@ public static class WebSizeOptimizer
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0)
             throw new System.InvalidOperationException("No hay escenas habilitadas en Build Settings.");
-        return AssetDatabase.GetDependencies(scenes, true);
+        // Resources también viaja siempre (escenarios, ambiente, tema): sin esto sus modelos quedaban sin comprimir.
+        var resources = AssetDatabase.FindAssets("", new[] { "Assets/Resources" }).Select(AssetDatabase.GUIDToAssetPath);
+        return AssetDatabase.GetDependencies(scenes.Concat(resources).ToArray(), true);
     }
 
     // crunch en WebGL/Android para cada textura usada; devuelve cuántas cambiaron
@@ -59,7 +64,7 @@ public static class WebSizeOptimizer
             bool dirty = false;
             bool palette = IsPalette(path);
             foreach (var platform in Platforms)
-                dirty |= palette ? ClearOverride(importer, platform) : ApplyCrunch(importer, platform);
+                dirty |= palette ? ClearOverride(importer, platform) : ApplyCrunch(importer, platform, MaxSizeFor(path));
 
             if (dirty) { importer.SaveAndReimport(); changed++; }
         }
@@ -81,11 +86,13 @@ public static class WebSizeOptimizer
         return true;
     }
 
+    static int MaxSizeFor(string path) => SmallOnScreenFolders.Any(path.StartsWith) ? SmallOnScreenSize : MaxTextureSize;
+
     // devuelve true solo si hubo que cambiar algo (para no reimportar de más)
-    static bool ApplyCrunch(TextureImporter importer, string platform)
+    static bool ApplyCrunch(TextureImporter importer, string platform, int maxSize)
     {
         var s = importer.GetPlatformTextureSettings(platform);
-        int size = Mathf.Min(s.overridden ? s.maxTextureSize : importer.maxTextureSize, MaxTextureSize);
+        int size = Mathf.Min(s.overridden ? s.maxTextureSize : importer.maxTextureSize, maxSize);
         bool already = s.overridden && s.crunchedCompression && s.compressionQuality == CrunchQuality
                        && s.maxTextureSize == size && s.format == TextureImporterFormat.Automatic;
         if (already) return false;

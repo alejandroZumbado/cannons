@@ -5,7 +5,9 @@ El color sale de la paleta 8x8 de CatBorg (K4DvOYlE.png): cada cara apunta su UV
 reusa el material del pack, o sea que no agrega texturas al build.
 """
 import math
+import os
 import random
+import sys
 
 import bmesh
 import bpy
@@ -143,7 +145,9 @@ def palette_material():
     return mat
 
 
-PALETTE_PNG = ""  # lo pone el script que usa el kit
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+PALETTE_PNG = os.path.join(ROOT, "Assets/Scenes/CatBorg Studio/3D Pirates Lowpoly Pack/Textures/K4DvOYlE.png")
+OUT = os.path.join(ROOT, "Assets/Scenarios/Models")
 
 
 def export(path, objs):
@@ -152,3 +156,42 @@ def export(path, objs):
         o.select_set(True)
     bpy.ops.wm.obj_export(filepath=path, export_selected_objects=True, export_materials=False,
                           export_uv=True, export_object_groups=True, export_normals=True, forward_axis='NEGATIVE_Z', up_axis='Y')
+
+
+def shot(objs, path):
+    sc = bpy.context.scene
+    sc.render.engine = 'BLENDER_EEVEE_NEXT'
+    sc.render.resolution_x, sc.render.resolution_y = 900, 600
+    sc.view_settings.view_transform = 'Standard'
+    if not sc.world:
+        sc.world = bpy.data.worlds.new("W")
+    sc.world.use_nodes = True
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.55, .65, .75, 1)
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    lo, hi = (Vector(f(p[i] for p in pts) for i in range(3)) for f in (min, max))
+    c, r = (lo + hi) / 2, (hi - lo).length / 2
+    cam = bpy.data.objects.new("C", bpy.data.cameras.new("C"))
+    sun = bpy.data.objects.new("S", bpy.data.lights.new("S", 'SUN'))
+    sun.data.energy = 3
+    sun.rotation_euler = (.7, .3, -.4)
+    d = Vector((1, .75, .75)).normalized()   # vista parecida a la de Game (desde -x de Unity, arriba)
+    cam.location = c + d * r * 3.3
+    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    for o in (cam, sun):
+        sc.collection.objects.link(o)
+    sc.camera = cam
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def run(models):
+    """Exporta cada modelo a OUT; con "-- shots CARPETA" ademas guarda un preview de cada uno."""
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    os.makedirs(OUT, exist_ok=True)
+    for name, fn in models.items():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        rng.seed(name)  # cada modelo sale igual aunque se toque otro
+        objs = fn()
+        export(os.path.join(OUT, name + ".obj"), objs)
+        if args[:1] == ["shots"]:
+            shot(objs, os.path.join(args[1], name + ".png"))

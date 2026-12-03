@@ -48,12 +48,14 @@ public static class ScenarioSetup
     struct Layout
     {
         public string name; public string[] hideGroups; public Piece[] pieces; public Placed[] placed;
+        public Rect? clearing; // claro sin palmeras (x, z de mundo): con Arboles en hideGroups, las de afuera se vuelven a poner
     }
 
     // Modelos propios (Blender, fuente en ArtSource/): sin material propio, usan el de la paleta de CatBorg.
     const string Models = "Assets/Scenarios/Models/";
     const string PaletteMaterialPath = "Assets/Scenes/CatBorg Studio/3D Pirates Lowpoly Pack/Materials/M_Imphenzia_LowPollyStyle.mat";
     const string GlowMaterialPath = "Assets/Scenarios/Models/LanternGlow.mat";
+    const float OnGround = float.NaN; // apoyar en la altura real del terreno en ese (x, z)
     const float Sand = 0.72f; // arena de la orilla derecha (medida; GroundY es la del centro de la isla)
     const float Deck = 0.96f; // cara de arriba del muelle: DECK_Y en ArtSource/harbour/harbour.py
 
@@ -93,17 +95,31 @@ public static class ScenarioSetup
         new Layout
         {
             name = "Mercado",
-            hideGroups = new[] { "Extras" },
-            pieces = new[]
+            hideGroups = new[] { "Extras", "Arboles" },
+            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: ahí van los puestos
+            // Calle de puestos detrás de la grilla + muelle de carga de piedra en la orilla derecha.
+            placed = new[]
             {
-                new Piece(CatBorg + "01_House_5.prefab", 0.33f, 0.67f, 0f, 0.2f),
-                new Piece(CatBorg + "02_Market_Barrel_Single_Closed.prefab", 0.77f, 0.05f, -30f, 0.3f),
-                new Piece(CatBorg + "02_Market_Barrel_Stack_3.prefab", 0.69f, 0.11f, -20f, 0.2f),
-                new Piece(CatBorg + "02_Market_Barrel_WithCrane.prefab", 0.73f, 0.24f, 40f, 0.2f),
-                new Piece(CatBorg + "02_Market_Crate_1.prefab", 0.12f, 0.12f, 15f, 0.26f),
-                new Piece(CatBorg + "02_Market_Crate_3.prefab", 0.20f, 0.05f, -10f, 0.26f),
-                new Piece(CatBorg + "02_Market_Sack_Stack.prefab", 0.06f, 0.24f, 30f, 0.28f),
-                new Piece(CatBorg + "02_Market_Sack_Single.prefab", 0.28f, 0.02f, 0f, 0.28f),
+                new Placed(Models + "Market_StallFruit.obj", 3.25f, OnGround, 3.9f, -78f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Market_StallCloth.obj", 3.5f, OnGround, 2.2f, -86f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Market_StallSpice.obj", 3.5f, OnGround, 0.5f, -94f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Market_StallFruit.obj", 3.3f, OnGround, -1.2f, -102f, 1.1f, baseAtPivot: true),
+                new Placed(CatBorg + "01_House_1.prefab", 5.2f, OnGround, 3.2f, 94f, 0.36f),
+                new Placed(CatBorg + "01_House_3.prefab", 5.2f, OnGround, -0.3f, 86f, 0.36f),
+                new Placed(CatBorg + "02_Market_Banner_Barrels.prefab", 5.2f, 2.1f, -0.3f, 176f, 0.32f),
+                new Placed(Models + "Harbour_Pennants.obj", 3.1f, 2.35f, 3.0f, 90f, 1f, baseAtPivot: true),
+                new Placed(Models + "Market_Quay.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Market_Crane.obj", -1.0f, 0.93f, -2.75f, 60f, 1f, baseAtPivot: true),
+                new Placed(CatBorg + "02_Market_Barrel_Stack_3.prefab", 0.1f, 0.93f, -2.4f, 100f, 0.25f),
+                new Placed(CatBorg + "02_Market_Sack_Stack.prefab", -1.7f, 0.93f, -2.2f, 20f, 0.3f),
+                new Placed(CatBorg + "02_Market_Crate_3.prefab", -0.5f, 0.93f, -2.05f, 8f, 0.24f),
+                new Placed(CatBorg + "02_Market_Barrel_Single_Closed.prefab", -0.35f, 0.93f, -2.95f, 0f, 0.24f),
+                new Placed(CatBorg + "02_Market_Sack_Single.prefab", -2.0f, 0.93f, -2.75f, 50f, 0.3f),
+                new Placed(CatBorg + "02_Market_Crate_2.prefab", -2.7f, 1.17f, -2.22f, 22f, 0.16f),
+                new Placed(CatBorg + "02_Market_Crate_1.prefab", -2.75f, 0.93f, -2.2f, -14f, 0.22f),
+                new Placed(Models + "Harbour_Lantern.obj", -2.95f, 0.93f, -3.1f, 90f, 1f, baseAtPivot: true),
+                new Placed(Models + "Market_Carpet.obj", -4.0f, OnGround, 4.55f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Market_Parrot.obj", -1.35f, 1.13f, -3.24f, -60f, 1.4f, baseAtPivot: true),
             },
         },
         new Layout
@@ -212,7 +228,9 @@ public static class ScenarioSetup
         }
         cam.aspect = 16f / 9f; // en batchmode la pantalla no es 16:9; el layout se piensa en 1920x1080 (Canvas Scaler)
         var root = new GameObject($"Scenario_{layout.name}");
-        foreach (var p in layout.placed ?? new Placed[0]) ok &= AddPlaced(p, root.transform, layout.name);
+        var ground = AddGroundColliders();
+        foreach (var p in layout.placed ?? new Placed[0]) ok &= AddPlaced(p, root.transform, layout.name, ground);
+        if (layout.clearing.HasValue) ReplantTrees(layout.clearing.Value, root.transform);
         foreach (var p in layout.pieces ?? new Piece[0])
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(p.prefab);
@@ -238,8 +256,51 @@ public static class ScenarioSetup
         return prefab;
     }
 
-    static bool AddPlaced(Placed p, Transform root, string layoutName)
+    // El terreno no tiene colliders: se agregan solo mientras se arma (la escena se reabre sin guardar).
+    static List<Collider> AddGroundColliders()
     {
+        var list = new List<Collider>();
+        foreach (var filter in GameObject.Find("MapaNivel (decor)/Terreno").GetComponentsInChildren<MeshFilter>())
+        {
+            var c = filter.gameObject.AddComponent<MeshCollider>();
+            c.sharedMesh = filter.sharedMesh;
+            list.Add(c);
+        }
+        Physics.SyncTransforms();
+        return list;
+    }
+
+    static float GroundHeight(List<Collider> ground, float x, float z)
+    {
+        float best = float.MinValue;
+        var ray = new Ray(new Vector3(x, 50f, z), Vector3.down);
+        foreach (var c in ground)
+            if (c.Raycast(ray, out var hit, 100f)) best = Mathf.Max(best, hit.point.y);
+        if (best > float.MinValue) return best;
+        Debug.LogWarning($"[ScenarioSetup] No hay terreno en ({x}, {z}): se usa {GroundY}");
+        return GroundY;
+    }
+
+    // Copia las palmeras del decor base que quedan fuera del claro.
+    static void ReplantTrees(Rect clearing, Transform root)
+    {
+        var trees = new GameObject("Arboles").transform;
+        trees.SetParent(root, false);
+        foreach (Transform tree in GameObject.Find("MapaNivel (decor)/Decoracion/Arboles").transform)
+        {
+            var pos = tree.position;
+            if (clearing.Contains(new Vector2(pos.x, pos.z))) continue;
+            var src = PrefabUtility.GetCorrespondingObjectFromOriginalSource(tree.gameObject);
+            var copy = (GameObject)PrefabUtility.InstantiatePrefab(src, trees);
+            copy.transform.SetPositionAndRotation(pos, tree.rotation);
+            copy.transform.localScale = tree.lossyScale;
+            foreach (var c in copy.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+        }
+    }
+
+    static bool AddPlaced(Placed p, Transform root, string layoutName, List<Collider> ground)
+    {
+        if (float.IsNaN(p.y)) p.y = GroundHeight(ground, p.x, p.z);
         if (p.prefab.EndsWith(".obj")) EnsureModelImport(p.prefab);
         var src = AssetDatabase.LoadAssetAtPath<GameObject>(p.prefab);
         if (src == null)

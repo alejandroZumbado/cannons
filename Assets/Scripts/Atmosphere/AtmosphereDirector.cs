@@ -26,6 +26,7 @@ public static class AtmosphereDirector
         ApplySky(set, preset, level);
         ApplySun(preset);
         ApplyAmbientAndFog(preset);
+        if (preset.rain && set.rainPrefab != null) Object.Instantiate(set.rainPrefab).name = set.rainPrefab.name;
         // Reflejos/sondas por defecto salen del skybox: recalcularlos con el cielo nuevo.
         DynamicGI.UpdateEnvironment();
     }

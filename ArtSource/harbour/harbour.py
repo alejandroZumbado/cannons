@@ -6,17 +6,11 @@ import math
 import os
 import sys
 
-import bpy
 from mathutils import Vector
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(HERE)
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import lowpoly as lp  # noqa: E402
 from lowpoly import BROWN, CREAM, DARK, OAK, ORANGE, PALE, ROPE, TAN, WARM, WOOD, YELLOW, Model, rng  # noqa: E402
-
-ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-lp.PALETTE_PNG = os.path.join(ROOT, "Assets/Scenes/CatBorg Studio/3D Pirates Lowpoly Pack/Textures/K4DvOYlE.png")
-OUT = os.path.join(ROOT, "Assets/Scenarios/Models")
 
 PLANKS = [WOOD, WOOD, WOOD, WARM, BROWN, TAN]
 WHITE, GREY, BLACK = (0, 0), (3, 0), (7, 0)
@@ -206,42 +200,4 @@ def pennants():
 MODELS = {"Harbour_Dock": dock, "Harbour_Lantern": lantern, "Harbour_Rowboat": rowboat, "Harbour_Gull": gull, "Harbour_Pennants": pennants}
 
 
-def shot(objs, path):
-    sc = bpy.context.scene
-    sc.render.engine = 'BLENDER_EEVEE_NEXT'
-    sc.render.resolution_x, sc.render.resolution_y = 900, 600
-    sc.view_settings.view_transform = 'Standard'
-    if not sc.world:
-        sc.world = bpy.data.worlds.new("W")
-    sc.world.use_nodes = True
-    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.55, .65, .75, 1)
-    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
-    lo, hi = (Vector(f(p[i] for p in pts) for i in range(3)) for f in (min, max))
-    c, r = (lo + hi) / 2, (hi - lo).length / 2
-    cam = bpy.data.objects.new("C", bpy.data.cameras.new("C"))
-    sun = bpy.data.objects.new("S", bpy.data.lights.new("S", 'SUN'))
-    sun.data.energy = 3
-    sun.rotation_euler = (.7, .3, -.4)
-    d = Vector((1, .75, .75)).normalized()   # vista parecida a la de Game (desde -x de Unity, arriba)
-    cam.location = c + d * r * 2.9
-    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-    for o in (cam, sun):
-        sc.collection.objects.link(o)
-    sc.camera = cam
-    sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-
-
-def main():
-    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    os.makedirs(OUT, exist_ok=True)
-    for name, fn in MODELS.items():
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        rng.seed(name)  # cada modelo sale igual aunque se toque otro
-        objs = fn()
-        lp.export(os.path.join(OUT, name + ".obj"), objs)
-        if args[:1] == ["shots"]:
-            shot(objs, os.path.join(args[1], name + ".png"))
-
-
-main()
+lp.run(MODELS)

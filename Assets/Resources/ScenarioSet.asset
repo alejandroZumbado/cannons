@@ -25,6 +25,7 @@ MonoBehaviour:
     decorPrefab: {fileID: 360031022995233580, guid: 434144f0b31b18c4ab725f073873574e, type: 3}
     hideGroups:
     - Extras
+    - Arboles
   - name: FabricaCanones
     decorPrefab: {fileID: 773271415150053466, guid: 51aad86241b1a8742a09e0ffcf4922c5, type: 3}
     hideGroups:

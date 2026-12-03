@@ -15,6 +15,9 @@ public class AtmosphereSet : ScriptableObject
     [Tooltip("Material Skybox/Procedural base. Referenciarlo desde acá es lo que mete el shader en el build (Shader.Find solo no alcanza).")]
     public Material skyMaterial;
 
+    [Tooltip("Partículas de lluvia, en coordenadas de mundo de Game.")]
+    public GameObject rainPrefab;
+
     [Tooltip("Posiciones por capítulo. 25 = 20 capítulos en la campaña de 500.")]
     [Min(1)] public int levelsPerChapter = 25;
 
