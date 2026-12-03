@@ -60,29 +60,29 @@ MonoBehaviour:
   - name: Atardecer
     skyTint: {r: 0.56, g: 0.46, b: 0.48, a: 1}
     groundColor: {r: 0.36, g: 0.26, b: 0.26, a: 1}
-    exposure: 1
-    atmosphereThickness: 2.3
+    exposure: 0.8
+    atmosphereThickness: 2.4
     sunSize: 0.06
     sunColor: {r: 1, g: 0.56, b: 0.32, a: 1}
-    sunIntensity: 0.9
-    sunEuler: {x: 9, y: 60, z: 0}
-    ambientSky: {r: 0.5, g: 0.4, b: 0.5, a: 1}
-    ambientEquator: {r: 0.55, g: 0.38, b: 0.3, a: 1}
+    sunIntensity: 1.25
+    sunEuler: {x: 24, y: 205, z: 0}
+    ambientSky: {r: 0.62, g: 0.5, b: 0.6, a: 1}
+    ambientEquator: {r: 0.6, g: 0.44, b: 0.42, a: 1}
     ambientGround: {r: 0.22, g: 0.16, b: 0.16, a: 1}
     fogColor: {r: 0.8, g: 0.5, b: 0.4, a: 1}
-    fogDensity: 0.006
+    fogDensity: 0.014
   - name: Noche de luna
     skyTint: {r: 0.16, g: 0.22, b: 0.4, a: 1}
     groundColor: {r: 0.05, g: 0.06, b: 0.1, a: 1}
     exposure: 0.3
     atmosphereThickness: 0.6
     sunSize: 0.025
-    sunColor: {r: 0.6, g: 0.7, b: 1, a: 1}
-    sunIntensity: 0.6
+    sunColor: {r: 0.6, g: 0.66, b: 0.78, a: 1}
+    sunIntensity: 0.9
     sunEuler: {x: 40, y: -120, z: 0}
-    ambientSky: {r: 0.28, g: 0.34, b: 0.52, a: 1}
-    ambientEquator: {r: 0.2, g: 0.23, b: 0.34, a: 1}
-    ambientGround: {r: 0.08, g: 0.09, b: 0.13, a: 1}
+    ambientSky: {r: 0.34, g: 0.38, b: 0.5, a: 1}
+    ambientEquator: {r: 0.25, g: 0.29, b: 0.43, a: 1}
+    ambientGround: {r: 0.1, g: 0.11, b: 0.16, a: 1}
     fogColor: {r: 0.1, g: 0.13, b: 0.22, a: 1}
     fogDensity: 0.006
   - name: Tormenta
@@ -107,11 +107,11 @@ MonoBehaviour:
     exposure: 0.55
     atmosphereThickness: 2.8
     sunSize: 0.08
-    sunColor: {r: 1, g: 0.32, b: 0.24, a: 1}
-    sunIntensity: 0.75
-    sunEuler: {x: 20, y: 80, z: 0}
+    sunColor: {r: 1, g: 0.46, b: 0.36, a: 1}
+    sunIntensity: 1.1
+    sunEuler: {x: 28, y: 205, z: 0}
     ambientSky: {r: 0.36, g: 0.22, b: 0.26, a: 1}
     ambientEquator: {r: 0.36, g: 0.2, b: 0.2, a: 1}
     ambientGround: {r: 0.14, g: 0.07, b: 0.08, a: 1}
-    fogColor: {r: 0.3, g: 0.1, b: 0.1, a: 1}
-    fogDensity: 0.008
+    fogColor: {r: 0.4, g: 0.13, b: 0.1, a: 1}
+    fogDensity: 0.016

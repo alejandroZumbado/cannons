@@ -57,12 +57,28 @@ public static class WebSizeOptimizer
             if (!path.StartsWith("Assets/")) continue; // texturas de paquetes son de solo lectura
 
             bool dirty = false;
+            bool palette = IsPalette(path);
             foreach (var platform in Platforms)
-                dirty |= ApplyCrunch(importer, platform);
+                dirty |= palette ? ClearOverride(importer, platform) : ApplyCrunch(importer, platform);
 
             if (dirty) { importer.SaveAndReimport(); changed++; }
         }
         return changed;
+    }
+
+    // Paletas de color (p. ej. 8x8 de CatBorg): la compresión mezcla celdas vecinas y cambia los colores; sin comprimir pesan ~nada.
+    static bool IsPalette(string path)
+    {
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        return tex != null && tex.width <= 32 && tex.height <= 32;
+    }
+
+    static bool ClearOverride(TextureImporter importer, string platform)
+    {
+        var s = importer.GetPlatformTextureSettings(platform);
+        if (!s.overridden) return false;
+        importer.ClearPlatformTextureSettings(platform);
+        return true;
     }
 
     // devuelve true solo si hubo que cambiar algo (para no reimportar de más)

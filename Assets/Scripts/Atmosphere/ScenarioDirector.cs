@@ -15,6 +15,7 @@ public static class ScenarioDirector
     {
         var set = ScenarioSet.Current;
         if (set == null) return;
+        if (set.commonDecor != null) Object.Instantiate(set.commonDecor).name = set.commonDecor.name;
 
         var atmospheres = AtmosphereSet.Current;
         int chapter = atmospheres != null ? atmospheres.ChapterOf(position) : 0;

@@ -115,10 +115,10 @@ public static class AtmosphereSetup
             name = "Atardecer",
             // Tinte casi neutro: uno rojo fuerte vuelve verde oscuro la parte alta del cielo procedural; el naranja sale del espesor + sol bajo.
             skyTint = new Color(0.56f, 0.46f, 0.48f), groundColor = new Color(0.36f, 0.26f, 0.26f),
-            exposure = 1.0f, atmosphereThickness = 2.3f, sunSize = 0.06f,
-            sunColor = new Color(1f, 0.56f, 0.32f), sunIntensity = 0.9f, sunEuler = new Vector3(9f, 60f, 0f),
-            ambientSky = new Color(0.5f, 0.4f, 0.5f), ambientEquator = new Color(0.55f, 0.38f, 0.3f), ambientGround = new Color(0.22f, 0.16f, 0.16f),
-            fogColor = new Color(0.8f, 0.5f, 0.4f), fogDensity = 0.006f,
+            exposure = 0.8f, atmosphereThickness = 2.4f, sunSize = 0.06f,
+            sunColor = new Color(1f, 0.56f, 0.32f), sunIntensity = 1.25f, sunEuler = new Vector3(24f, 205f, 0f),
+            ambientSky = new Color(0.62f, 0.5f, 0.6f), ambientEquator = new Color(0.6f, 0.44f, 0.42f), ambientGround = new Color(0.22f, 0.16f, 0.16f),
+            fogColor = new Color(0.8f, 0.5f, 0.4f), fogDensity = 0.014f,
         },
         new AtmospherePreset
         {
@@ -126,8 +126,8 @@ public static class AtmosphereSetup
             name = "Noche de luna",
             skyTint = new Color(0.16f, 0.22f, 0.4f), groundColor = new Color(0.05f, 0.06f, 0.1f),
             exposure = 0.3f, atmosphereThickness = 0.6f, sunSize = 0.025f,
-            sunColor = new Color(0.6f, 0.7f, 1f), sunIntensity = 0.6f, sunEuler = new Vector3(40f, -120f, 0f),
-            ambientSky = new Color(0.28f, 0.34f, 0.52f), ambientEquator = new Color(0.2f, 0.23f, 0.34f), ambientGround = new Color(0.08f, 0.09f, 0.13f),
+            sunColor = new Color(0.6f, 0.66f, 0.78f), sunIntensity = 0.9f, sunEuler = new Vector3(40f, -120f, 0f),
+            ambientSky = new Color(0.34f, 0.38f, 0.5f), ambientEquator = new Color(0.25f, 0.29f, 0.43f), ambientGround = new Color(0.1f, 0.11f, 0.16f),
             fogColor = new Color(0.1f, 0.13f, 0.22f), fogDensity = 0.006f,
         },
         new AtmospherePreset
@@ -148,9 +148,9 @@ public static class AtmosphereSetup
         // Más oscuro y rojo que Atardecer para que el pico se distinga del capítulo.
         skyTint = new Color(0.52f, 0.38f, 0.4f), groundColor = new Color(0.16f, 0.08f, 0.08f),
         exposure = 0.55f, atmosphereThickness = 2.8f, sunSize = 0.08f,
-        sunColor = new Color(1f, 0.32f, 0.24f), sunIntensity = 0.75f, sunEuler = new Vector3(20f, 80f, 0f),
+        sunColor = new Color(1f, 0.46f, 0.36f), sunIntensity = 1.1f, sunEuler = new Vector3(28f, 205f, 0f),
         ambientSky = new Color(0.36f, 0.22f, 0.26f), ambientEquator = new Color(0.36f, 0.2f, 0.2f), ambientGround = new Color(0.14f, 0.07f, 0.08f),
-        fogColor = new Color(0.3f, 0.1f, 0.1f), fogDensity = 0.008f,
+        fogColor = new Color(0.4f, 0.13f, 0.1f), fogDensity = 0.016f,
     };
 
     /// <summary>Abre Game, aplica cada ambiente y guarda una captura de la cámara principal por cada uno.</summary>
@@ -166,6 +166,7 @@ public static class AtmosphereSetup
             return false;
         }
         Directory.CreateDirectory(PreviewDir);
+        ScenarioDirector.Apply(1); // el mar hasta el horizonte es parte de lo que se ve
 
         // Capítulo i -> primera posición de ese capítulo; el pico se fuerza con un Level temporal isHard.
         for (int i = 0; i < set.chapters.Count; i++)
@@ -185,11 +186,11 @@ public static class AtmosphereSetup
         return true;
     }
 
-    /// <summary>Renderiza la cámara a un PNG 960x540 (también lo usa ScenarioSetup).</summary>
+    /// <summary>Renderiza la cámara a un PNG 1280x720 (también lo usa ScenarioSetup).</summary>
     internal static void Capture(Camera cam, string path)
     {
-        const int w = 960, h = 540;
-        var rt = new RenderTexture(w, h, 24);
+        const int w = 1280, h = 720;
+        var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
         var prev = cam.targetTexture;
         cam.targetTexture = rt;
         cam.Render();

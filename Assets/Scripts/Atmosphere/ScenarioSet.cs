@@ -27,6 +27,9 @@ public class ScenarioSet : ScriptableObject
 {
     const string ResourcePath = "ScenarioSet";
 
+    [Tooltip("Se instancia en TODOS los capítulos: el mar hasta el horizonte (sin él, detrás de la isla se ve el vacío del cielo).")]
+    public GameObject commonDecor;
+
     public List<ScenarioPreset> scenarios = new List<ScenarioPreset>();
 
     [Tooltip("Índice de escenario por capítulo (0-based). Si la campaña tiene más capítulos que entradas, se repite la lista.")]

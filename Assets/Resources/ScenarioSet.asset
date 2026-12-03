@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7128092e8e5c3548aeae31d4430f6f4, type: 3}
   m_Name: ScenarioSet
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioSet
+  commonDecor: {fileID: 4766108098622886033, guid: a171b8cda453ff941917afcdb0995358, type: 3}
   scenarios:
   - name: Playa
     decorPrefab: {fileID: 0}

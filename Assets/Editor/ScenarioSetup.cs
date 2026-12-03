@@ -33,29 +33,61 @@ public static class ScenarioSetup
         { this.prefab = prefab; this.u = u; this.v = v; this.face = face; this.scale = scale; this.floats = floats; }
     }
 
+    /// <summary>
+    /// Pieza en coordenadas de mundo de Game: se apoya sobre la altura y (arena 0.72, muelle 0.96) y gira yaw.
+    /// Para escenarios armados como un lugar completo; baseAtPivot = respetar el pivote (modelos hechos en su lugar o que flotan);
+    /// sways = se balancea en el agua.
+    /// </summary>
+    struct Placed
+    {
+        public string prefab; public float x, y, z, yaw, scale; public bool baseAtPivot, sways;
+        public Placed(string prefab, float x, float y, float z, float yaw, float scale, bool baseAtPivot = false)
+        { this.prefab = prefab; this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.scale = scale; this.baseAtPivot = baseAtPivot; sways = false; }
+    }
+
     struct Layout
     {
-        public string name; public string[] hideGroups; public Piece[] pieces;
+        public string name; public string[] hideGroups; public Piece[] pieces; public Placed[] placed;
     }
+
+    // Modelos propios (Blender, fuente en ArtSource/): sin material propio, usan el de la paleta de CatBorg.
+    const string Models = "Assets/Scenarios/Models/";
+    const string PaletteMaterialPath = "Assets/Scenes/CatBorg Studio/3D Pirates Lowpoly Pack/Materials/M_Imphenzia_LowPollyStyle.mat";
+    const string GlowMaterialPath = "Assets/Scenarios/Models/LanternGlow.mat";
+    const float Sand = 0.72f; // arena de la orilla derecha (medida; GroundY es la del centro de la isla)
+    const float Deck = 0.96f; // cara de arriba del muelle: DECK_Y en ArtSource/harbour/harbour.py
 
     // Zonas libres en pantalla (preview 2026-12-02): la grilla ocupa u 0.2-0.65 / v 0.25-0.65 y el barril de
     // spawn u 0.4 / v 0.12 — nada ahí. Libres: arena abajo-der (u 0.68-0.80, v 0-0.25),
-    // abajo-izq (u 0.03-0.3, v 0-0.25), fondo-izq (u 0.33, v 0.67). Los Banner_* de CatBorg son carteles para colgar: no usarlos sueltos. Más a la derecha es mar: ahí solo piezas con floats.
+    // abajo-izq (u 0.03-0.3, v 0-0.25), fondo-izq (u 0.33, v 0.67). Los Banner_* de CatBorg son letreros de techo: van sobre una casa (así los usa su demo). Más a la derecha es mar: ahí solo piezas con floats.
     static readonly Layout[] Layouts =
     {
         new Layout
         {
             name = "Puerto",
             hideGroups = new[] { "Extras" }, // cofres de tesoro: se guardan para el capítulo final
-            pieces = new[]
+            // Muelle de pescadores en la orilla derecha, entre la grilla y el barco grande.
+            placed = new[]
             {
-                new Piece(CatBorg + "03_FishermanHouse_FishermanStand_3.prefab", 0.78f, 0.40f, -30f, 0.3f, floats: true),
-                new Piece(CatBorg + "03_FishermanHouse_FishermanStand_1.prefab", 0.72f, 0.20f, -20f, 0.3f),
-                new Piece(CatBorg + "03_FishermanHouse_Bucket_Fishes.prefab", 0.14f, 0.10f, 20f, 0.45f),
-                new Piece(CatBorg + "03_FishermanHouse_Bucket_Empty.prefab", 0.22f, 0.05f, 0f, 0.45f),
-                new Piece(CatBorg + "03_FishermanHouse_FishTrap.prefab", 0.07f, 0.22f, 60f, 0.45f),
-                new Piece(CatBorg + "03_FishermanHouse_FishermanCart.prefab", 0.78f, 0.05f, 30f, 0.3f),
-                new Piece(CatBorg + "99_Ship_L1.prefab", 0.95f, 0.50f, 90f, 0.4f, floats: true),
+                new Placed(Models + "Harbour_Dock.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(CatBorg + "01_House_5.prefab", 0.4f, Deck, -2.4f, 180f, 0.28f),
+                new Placed(CatBorg + "03_FishermanHouse_Banner_BigFish.prefab", 0.4f, 1.98f, -2.4f, 180f, 0.28f),
+                new Placed(CatBorg + "03_FishermanHouse_FishermanStand_2.prefab", -0.75f, Deck, -2.75f, 90f, 0.22f),
+                new Placed(CatBorg + "03_FishermanHouse_Bucket_Fishes.prefab", -0.85f, Deck, -2.2f, 20f, 0.28f),
+                new Placed(CatBorg + "03_FishermanHouse_FishTrap.prefab", -2.75f, Deck, -2.1f, 40f, 0.3f),
+                new Placed(CatBorg + "02_Market_Crate_1.prefab", -2.3f, Deck, -2.78f, 12f, 0.2f),
+                new Placed(CatBorg + "02_Market_Crate_2.prefab", -0.35f, Deck, -1.98f, -18f, 0.2f),
+                new Placed(CatBorg + "03_FishermanHouse_FishermanStand_3.prefab", -3.95f, 0.66f, -2.2f, 65f, 0.24f),
+                new Placed(Models + "Harbour_Lantern.obj", -2.9f, Deck, -2.95f, 90f, 1f, baseAtPivot: true),
+                new Placed(Models + "Harbour_Lantern.obj", -1.0f, Deck, -2.95f, -90f, 1f, baseAtPivot: true),
+                new Placed(Models + "Harbour_Pennants.obj", -2.9f, 2.15f, -2.95f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Harbour_Rowboat.obj", -2.8f, 0.5f, -3.95f, 5f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Harbour_Gull.obj", -2.26f, 1.165f, -3.09f, 195f, 1.35f, baseAtPivot: true),
+                new Placed(Models + "Harbour_Gull.obj", -2.19f, 1.185f, -5.07f, -140f, 1.35f, baseAtPivot: true),
+                // playa izquierda: bote varado y carro del pescador
+                new Placed(Models + "Harbour_Rowboat.obj", -3.85f, 0.83f, 5.0f, 55f, 1f, baseAtPivot: true),
+                new Placed(CatBorg + "03_FishermanHouse_FishermanCart.prefab", -2.95f, 1.04f, 5.3f, 150f, 0.24f),
+                new Placed(CatBorg + "03_FishermanHouse_Bucket_Fishes.prefab", -3.95f, 0.77f, 4.2f, 0f, 0.28f),
             },
         },
         new Layout
@@ -132,6 +164,7 @@ public static class ScenarioSetup
             AssetDatabase.CreateAsset(set, SetPath);
         }
         set.scenarios = scenarios;
+        set.commonDecor = OceanPrefab();
         set.chapterScenario = new List<int>(ChapterScenario);
         EditorUtility.SetDirty(set);
         AssetDatabase.SaveAssets();
@@ -139,11 +172,34 @@ public static class ScenarioSetup
         return ok;
     }
 
+    // Mar hasta el horizonte, mismo color que el mar de Ground.png y apenas más bajo para no pisarlo.
+    static GameObject OceanPrefab()
+    {
+        const string path = PrefabDir + "/Ocean.prefab", matPath = PrefabDir + "/Ocean.mat";
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null) return existing;
+        var mat = new Material(Shader.Find("Standard")) { color = new Color32(102, 147, 225, 255) };
+        mat.SetFloat("_Glossiness", 0f);
+        AssetDatabase.CreateAsset(mat, matPath);
+        var go = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        go.name = "Ocean";
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.transform.position = new Vector3(0f, 0.3f, 0f);
+        go.transform.localScale = Vector3.one * 60f; // 600 x 600: la niebla la funde antes del borde
+        var r = go.GetComponent<MeshRenderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+        Object.DestroyImmediate(go);
+        return prefab;
+    }
+
     static GameObject BuildPrefab(Layout layout, bool rebuild, ref bool ok)
     {
         string path = $"{PrefabDir}/Scenario_{layout.name}.prefab";
         var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-        if (existing != null && !rebuild) return existing;
+        string only = ArgValue("-scenario"); // rearmar uno solo: los demás quedan como están
+        if (existing != null && (!rebuild || (only != null && only != layout.name))) return existing;
 
         // Se arma con Game abierta: las posiciones salen de su cámara.
         EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single);
@@ -156,7 +212,8 @@ public static class ScenarioSetup
         }
         cam.aspect = 16f / 9f; // en batchmode la pantalla no es 16:9; el layout se piensa en 1920x1080 (Canvas Scaler)
         var root = new GameObject($"Scenario_{layout.name}");
-        foreach (var p in layout.pieces)
+        foreach (var p in layout.placed ?? new Placed[0]) ok &= AddPlaced(p, root.transform, layout.name);
+        foreach (var p in layout.pieces ?? new Piece[0])
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(p.prefab);
             if (src == null)
@@ -171,7 +228,7 @@ public static class ScenarioSetup
             float faceCamera = cam.transform.eulerAngles.y + 180f;
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, faceCamera + p.face, 0f));
             go.transform.localScale = Vector3.one * p.scale;
-            if (!p.floats) RestOnGround(go);
+            if (!p.floats) RestOn(go, GroundY);
             // Decor puro: sin colliders, así nunca se roba un click del drag de cañones (ver gotcha de ReceiptCannon).
             foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
         }
@@ -181,14 +238,72 @@ public static class ScenarioSetup
         return prefab;
     }
 
+    static bool AddPlaced(Placed p, Transform root, string layoutName)
+    {
+        if (p.prefab.EndsWith(".obj")) EnsureModelImport(p.prefab);
+        var src = AssetDatabase.LoadAssetAtPath<GameObject>(p.prefab);
+        if (src == null)
+        {
+            Debug.LogError($"[ScenarioSetup] '{layoutName}': no existe {p.prefab}");
+            return false;
+        }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(src, root);
+        go.transform.SetPositionAndRotation(new Vector3(p.x, p.y, p.z), Quaternion.Euler(0f, p.yaw, 0f));
+        go.transform.localScale = Vector3.one * p.scale;
+        if (!p.baseAtPivot) RestOn(go, p.y);
+        if (p.prefab.StartsWith(Models)) DressOwnModel(go);
+        if (p.sways) go.AddComponent<DecorSway>();
+        foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c); // nunca robar clicks del drag
+        return true;
+    }
+
+    static void EnsureModelImport(string path)
+    {
+        if (!(AssetImporter.GetAtPath(path) is ModelImporter importer)) return; // el LoadAsset de después reporta el faltante
+        if (importer.materialImportMode == ModelImporterMaterialImportMode.None) return;
+        importer.materialImportMode = ModelImporterMaterialImportMode.None;
+        importer.meshCompression = ModelImporterMeshCompression.Medium; // como WebSizeOptimizer
+        importer.SaveAndReimport();
+    }
+
+    // Paleta para todo; las partes "Glow" (vidrio de farol) van con material brillante y una luz cálida chica.
+    static void DressOwnModel(GameObject go)
+    {
+        var palette = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterialPath);
+        foreach (var r in go.GetComponentsInChildren<MeshRenderer>())
+        {
+            bool glow = r.name.StartsWith("Glow");
+            r.sharedMaterial = glow ? GlowMaterial() : palette;
+            if (!glow) continue;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var lightGo = new GameObject("LanternLight");
+            lightGo.transform.SetParent(go.transform, false);
+            lightGo.transform.position = r.bounds.center;
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.66f, 0.3f);
+            light.range = 2.6f;
+            light.intensity = 1.6f;
+        }
+    }
+
+    static Material GlowMaterial()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(GlowMaterialPath);
+        if (mat != null) return mat;
+        mat = new Material(Shader.Find("Unlit/Color")) { color = new Color(1f, 0.8f, 0.42f) };
+        AssetDatabase.CreateAsset(mat, GlowMaterialPath);
+        return mat;
+    }
+
     // El pivote de varios modelos CatBorg no está en la base: sin esto flotan o se hunden.
-    static void RestOnGround(GameObject go)
+    static void RestOn(GameObject go, float y)
     {
         var renderers = go.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0) return;
         float bottom = float.MaxValue;
         foreach (var r in renderers) bottom = Mathf.Min(bottom, r.bounds.min.y);
-        go.transform.position += Vector3.up * (GroundY - bottom);
+        go.transform.position += Vector3.up * (y - bottom);
     }
 
     // Punto de la pantalla (viewport) proyectado al plano horizontal y. La cámara de Game mira hacia abajo, así que siempre corta.
@@ -199,27 +314,48 @@ public static class ScenarioSetup
         return ray.GetPoint(dist);
     }
 
-    /// <summary>Una captura por escenario, con el ambiente del primer capítulo que lo usa.</summary>
+    static string ArgValue(string flag)
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, flag);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    /// <summary>Capturas de cada escenario en todos los ambientes que le tocan + el pico. -scenario X = solo ese.</summary>
     static bool RenderPreviews()
     {
         if (!Run(rebuild: false)) return false;
         var set = AssetDatabase.LoadAssetAtPath<ScenarioSet>(SetPath);
         var atmospheres = AssetDatabase.LoadAssetAtPath<AtmosphereSet>("Assets/Resources/AtmosphereSet.asset");
         int perChapter = atmospheres != null ? atmospheres.levelsPerChapter : 25;
+        string only = ArgValue("-scenario");
         Directory.CreateDirectory(PreviewDir);
 
-        for (int s = 0; s < set.scenarios.Count; s++)
+        for (int chapter = 0; chapter < set.chapterScenario.Count; chapter++)
         {
-            int chapter = set.chapterScenario.IndexOf(s);
-            if (chapter < 0) continue; // escenario sin capítulo asignado
-            int position = chapter * perChapter + 1;
-            EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single);
-            AtmosphereDirector.Apply(null, position);
-            ScenarioDirector.Apply(position);
-            AtmosphereSetup.Capture(Camera.main,$"{PreviewDir}/{s}_{set.scenarios[s].name}.png");
+            int s = set.chapterScenario[chapter];
+            string name = set.scenarios[s].name;
+            if (only != null ? only != name : s == 0 && chapter > 0) continue; // Playa: alcanza con una
+            Shoot(false, chapter * perChapter + 1, $"{PreviewDir}/{s}_{name}_cap{chapter + 1}.png");
+            if (set.chapterScenario.IndexOf(s) == chapter)
+                Shoot(true, chapter * perChapter + 1, $"{PreviewDir}/{s}_{name}_pico.png");
         }
         EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single); // reabrir sin guardar
         Debug.Log($"[ScenarioSetup] Previews en {Path.GetFullPath(PreviewDir)}");
         return true;
     }
+
+    static void Shoot(bool isPeak, int position, string path)
+    {
+        EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single);
+        // crear el Level DESPUÉS de abrir la escena: OpenScene destruye los objetos sin guardar
+        var level = ScriptableObject.CreateInstance<Level>();
+        level.isHard = isPeak;
+        AtmosphereDirector.Apply(level, position);
+        ScenarioDirector.Apply(position);
+        AtmosphereSetup.Capture(Camera.main, path);
+    }
+
+    /// <summary>Rearmar y capturar en un solo arranque de Unity: -executeMethod ScenarioSetup.RebuildAndRenderHeadless -scenario Puerto</summary>
+    public static void RebuildAndRenderHeadless() => EditorApplication.Exit(Run(rebuild: true) && RenderPreviews() ? 0 : 1);
 }

@@ -99,3 +99,4 @@ INIT_HISTORY.md
 
 # Unity Test Framework run data (generated)
 Assets/Resources/PerformanceTestRun*
+__pycache__/
