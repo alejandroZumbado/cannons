@@ -143,10 +143,33 @@ public static class ScenarioSetup
                 new Placed(CatBorg + "04_CannonShop_CannonBalls_Crate.prefab", -4.3f, OnGround, -1.6f, 20f, 0.22f),
             },
         },
+        new Layout
+        {
+            name = "Destileria",
+            hideGroups = new[] { "Extras", "Arboles" },
+            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: alambique, cubas y estante de barricas
+            // Destilería de ron detrás de la grilla + muelle de carga de barricas en la orilla derecha. Modelos: ArtSource/distillery/distillery.py
+            placed = new[]
+            {
+                new Placed(Models + "Distillery_StillHouse.obj", 3.5f, OnGround, 3.55f, -80f, 1.25f, baseAtPivot: true),
+                new Placed(Models + "Distillery_Fermenters.obj", 3.7f, OnGround, 1.3f, -90f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Distillery_CaskRack.obj", 3.3f, OnGround, -0.9f, -100f, 1.1f, baseAtPivot: true),
+                new Placed(CatBorg + "01_House_3.prefab", 5.3f, OnGround, -0.9f, 86f, 0.46f),
+                // letrero de techo (botella): va sobre la casa, como en la demo de CatBorg
+                new Placed(CatBorg + "05_Destilery_Banner_Destilary.prefab", 5.3f, 1.95f, -0.9f, 86f, 0.3f),
+                new Placed(Models + "Distillery_Wharf.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Distillery_CaskStack.obj", -0.6f, 0.93f, -2.5f, -90f, 0.9f, baseAtPivot: true),
+                new Placed(CatBorg + "05_Destilery_Rum_Crate_1.prefab", -2.4f, 0.93f, -2.2f, 15f, 0.2f),
+                new Placed(CatBorg + "05_Destilery_Rum_Crate_2.prefab", -2.65f, 0.93f, -2.75f, -10f, 0.2f),
+                new Placed(Models + "Harbour_Lantern.obj", -2.95f, 0.93f, -3.1f, 90f, 1f, baseAtPivot: true),
+                new Placed(Models + "Distillery_CaneCart.obj", -3.7f, OnGround, 4.2f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Distillery_Tasting.obj", -3.8f, OnGround, -1.65f, -60f, 1f, baseAtPivot: true),
+            },
+        },
     };
 
     // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);
