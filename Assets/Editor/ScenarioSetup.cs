@@ -166,10 +166,30 @@ public static class ScenarioSetup
                 new Placed(Models + "Distillery_Tasting.obj", -3.8f, OnGround, -1.65f, -60f, 1f, baseAtPivot: true),
             },
         },
+        new Layout
+        {
+            name = "Taberna",
+            hideGroups = new[] { "Extras", "Arboles" },
+            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: barra, fogón y mesas con sombrilla
+            // Taberna al aire libre detrás de la grilla + terraza con guirnalda de faroles en el muelle. Modelos: ArtSource/tavern/tavern.py
+            placed = new[]
+            {
+                new Placed(Models + "Tavern_Bar.obj", 3.5f, OnGround, 3.55f, -80f, 1.25f, baseAtPivot: true),
+                new Placed(Models + "Tavern_Hearth.obj", 3.7f, OnGround, 1.3f, -90f, 1.1f, baseAtPivot: true),
+                new Placed(CatBorg + "07_Tavern_UmbrelaTable_1.prefab", 3.4f, OnGround, -0.35f, -90f, 0.3f),
+                new Placed(CatBorg + "07_Tavern_UmbrelaTable_2.prefab", 3.2f, OnGround, -1.55f, -70f, 0.3f),
+                new Placed(CatBorg + "01_House_3.prefab", 5.3f, OnGround, -0.9f, 86f, 0.46f),
+                // letrero de techo (jarra): va sobre la casa, como en la demo de CatBorg
+                new Placed(CatBorg + "07_Tavern_Banner.prefab", 5.3f, 1.95f, -0.9f, 86f, 0.3f),
+                new Placed(Models + "Tavern_Terrace.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Tavern_Feast.obj", -3.7f, OnGround, 4.2f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Tavern_Dice.obj", -3.8f, OnGround, -1.65f, -60f, 1f, baseAtPivot: true),
+            },
+        },
     };
 
     // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 0, 0, 0, 0, 0 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);

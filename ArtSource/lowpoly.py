@@ -23,6 +23,7 @@ RED, DEEPRED, BLUE, NAVY = (2, 2), (3, 2), (2, 1), (3, 1)
 LIME, GREEN, LEAF = (5, 1), (6, 1), (7, 1)
 GOLD, MUSTARD, CLAY, RUST = (6, 2), (7, 2), (3, 4), (3, 3)
 LINEN = (4, 2)
+IRON = (6, 0)
 
 rng = random.Random(7)
 
@@ -123,6 +124,16 @@ class Model:
         pts.insert(0, (center[0] + radius * 1.5, center[1] + thick, center[2] - radius * .9))
         self.tube(pts, thick, color, sides=5)
 
+    def mark(self):
+        """Punto de partida de una sub-pieza: pasarlo a transform_from para moverla/rotarla entera."""
+        return len(self.bm.verts)
+
+    def transform_from(self, start, matrix):
+        """Aplica matrix a todo lo agregado desde mark() (sillas volcadas, piezas armadas en el origen)."""
+        self.bm.verts.ensure_lookup_table()
+        for i in range(start, len(self.bm.verts)):
+            self.bm.verts[i].co = matrix @ self.bm.verts[i].co
+
     def build(self):
         for v in self.bm.verts:
             v.co = to_blender(v.co)
@@ -145,6 +156,77 @@ def ball(m, c, r, color, squash=1.):
 def lathe(m, c, profile, color, sides=10, cap=None):
     """Pieza torneada: profile = [(radio, altura), ...] desde abajo."""
     m.tube([(c[0], c[1] + y, c[2]) for _, y in profile], [r for r, _ in profile], color, sides=sides, cap_color=cap)
+
+
+def hoop_k(t):
+    """Panza del barril: radio relativo en t (-.5 tapa .. .5 tapa)."""
+    return 1 - .56 * t * t
+
+
+def cask(m, c, axis, length, r, wood=WOOD, hoop=IRON, head=OAK, hoops=(-.42, -.2, .2, .42), sides=12):
+    """Barrica con panza y flejes, a lo largo de axis (cualquier direccion); c = centro."""
+    ax, C = Vector(axis).normalized(), Vector(c)
+    ts = (-.5, -.45, -.3, -.12, .12, .3, .45, .5)
+    m.tube([C + ax * t * length for t in ts], [r * hoop_k(t) for t in ts], wood, sides=sides, cap_color=head)
+    for t in hoops:
+        m.tube([C + ax * (t - .022) * length, C + ax * (t + .022) * length], r * hoop_k(t) + .009, hoop, sides=sides, caps=False)
+
+
+def chalk_x(m, c, size, yaw=0):
+    """Marca de tiza en la tapa de una barrica que mira a +z (girada yaw)."""
+    for roll in (40, -40):
+        m.box(c, (size, size * .16, .01), WHITE, yaw=yaw, roll=roll, chamfer=0)
+
+
+def shed_roof(m, w, front_z, back_z, low, high):
+    """Tejado de tablas a un agua: bajo al frente (+z), alto atras."""
+    rows = 6
+    slope = math.degrees(math.atan2(high - low, front_z - back_z))
+    for row in range(rows):
+        t = row / (rows - 1)
+        x = -w / 2 - .12
+        while x < w / 2 + .08:
+            tw = rng.uniform(.15, .23)
+            m.box((x + tw / 2, low + .03 + t * (high - low), front_z + .06 - t * (front_z - back_z)), (tw - .012, .03, .24),
+                  rng.choice([WOOD, WARM, BROWN, OAK]), pitch=slope + rng.uniform(-2, 2), roll=rng.uniform(-1.5, 1.5), chamfer=.006, edge=OAK)
+            x += tw
+
+
+def plank_wall(m, w, z, height, y0=-.05):
+    """Pared de tablas verticales de ancho w en el plano z."""
+    x = -w / 2 + .04
+    while x < w / 2 - .06:
+        tw = rng.uniform(.13, .19)
+        m.box((x + tw / 2, y0 + height / 2 + rng.uniform(-.02, .02), z), (tw - .01, height, .03), rng.choice([WOOD, WARM, BROWN, TAN]), chamfer=.006, edge=OAK)
+        x += tw
+
+
+def plank_deck(m, x0, x1, z0, z1, top, steps_x):
+    """Muelle de tablones en la orilla (coordenadas de Game, z1 < z0 = lado del mar): vigas, pilotes al mar
+    (algunos con cuerda) y dos escalones a la arena centrados en steps_x."""
+    x = x0
+    while x < x1:                             # tablones de la arena al mar
+        tw = min(rng.uniform(.14, .19), x1 - x)
+        m.box((x + tw / 2, top - .03 + rng.uniform(-.006, .006), (z0 + z1) / 2 + rng.uniform(-.03, .03)), (tw - .014, .05, z0 - z1 + .06),
+              rng.choice([WOOD, WARM, BROWN, TAN, WOOD]), roll=rng.uniform(-.8, .8), chamfer=.008, edge=OAK)
+        x += tw
+    for z in (z0 - .1, (z0 + z1) / 2, z1 + .1):
+        m.box(((x0 + x1) / 2, top - .11, z), (x1 - x0, .1, .1), DARK, chamfer=.01, edge=BROWN)
+    m.box(((x0 + x1) / 2, top - .09, z1 - .02), (x1 - x0 + .04, .14, .04), BROWN, chamfer=.008, edge=OAK)   # cantonera al mar
+    m.box((x0 - .02, top - .09, (z0 + z1) / 2), (.04, .14, z0 - z1 + .04), BROWN, chamfer=.008, edge=OAK)
+    x = x0 + .1
+    while x < x1:                             # pilotes al mar (asoman como bitas)
+        post = m.log((x, .25, z1 - .02), top - .25 + .14, .055, lean=.01, sides=7)
+        if rng.random() < .4:
+            m.wrap((post.x, post.y - .1, post.z), .062, turns=2)
+        x += rng.uniform(.55, .7)
+    for x in (x0 + .1, x1 - .1):
+        for z in (z0 - .05, (z0 + z1) / 2):
+            m.log((x, .4, z), top - .45, .05, lean=0, sides=6)
+    for k in range(2):                        # escalones a la arena
+        m.box((steps_x, top - .09 - k * .09, z0 + .13 + k * .17), (.8, .05, .19), rng.choice([WOOD, WARM]), chamfer=.008, edge=OAK)
+        for s in (-1, 1):
+            m.box((steps_x + s * .38, top - .14 - k * .09, z0 + .13 + k * .17), (.04, .1, .19), BROWN, chamfer=.006)
 
 
 def stone_quay(m, x0, x1, z0, z1, top, stones):

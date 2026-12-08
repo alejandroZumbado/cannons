@@ -14,33 +14,13 @@ from lowpoly import *  # noqa: E402,F403
 
 # Cobre: naranja quemado con brillo naranja y sombra rojiza (celdas de la paleta, ver lowpoly.py)
 COPPER, COPPER_HI, COPPER_LO = (3, 3), (2, 3), (2, 2)
-IRON, SOOT = (6, 0), (7, 0)
+SOOT = (7, 0)                  # IRON viene de lowpoly
 BRICKS = [RED, RED, DEEPRED, (6, 3), CLAY]
 CANE, CANE_LO, CANE_HI = (5, 1), (6, 1), (4, 1)
 WASH = (4, 2)                 # mosto de melaza fermentando
 BOTTLE = (6, 6)
 EMBER = ORANGE
 STAVES = [WOOD, WARM, BROWN]
-
-
-def hoop_k(t):
-    """Panza del barril: radio relativo en t (-.5 tapa .. .5 tapa)."""
-    return 1 - .56 * t * t
-
-
-def cask(m, c, axis, length, r, wood=WOOD, hoop=IRON, head=OAK, hoops=(-.42, -.2, .2, .42), sides=12):
-    """Barrica con panza y flejes, a lo largo de axis (cualquier direccion); c = centro."""
-    ax, C = Vector(axis).normalized(), Vector(c)
-    ts = (-.5, -.45, -.3, -.12, .12, .3, .45, .5)
-    m.tube([C + ax * t * length for t in ts], [r * hoop_k(t) for t in ts], wood, sides=sides, cap_color=head)
-    for t in hoops:
-        m.tube([C + ax * (t - .022) * length, C + ax * (t + .022) * length], r * hoop_k(t) + .009, hoop, sides=sides, caps=False)
-
-
-def chalk_x(m, c, size, yaw=0):
-    """Marca de tiza en la tapa de una barrica que mira a +z (girada yaw)."""
-    for roll in (40, -40):
-        m.box(c, (size, size * .16, .01), WHITE, yaw=yaw, roll=roll, chamfer=0)
 
 
 def bricks(m, center, width, depth, courses, high, mouth=0., mouth_top=0.):
@@ -66,28 +46,6 @@ def bricks(m, center, width, depth, courses, high, mouth=0., mouth_top=0.):
                         s = -1 if face == "left" else 1
                         pos, size = (cx + s * (width / 2 - .06), y, cz + mid), (.12, high - .01, q - p - .01)
                     m.box(pos, size, rng.choice(BRICKS), chamfer=.01, edge=TAN)
-
-
-def shed_roof(m, w, front_z, back_z, low, high):
-    """Tejado de tablas a un agua: bajo al frente (+z), alto atras."""
-    rows = 6
-    slope = math.degrees(math.atan2(high - low, front_z - back_z))
-    for row in range(rows):
-        t = row / (rows - 1)
-        x = -w / 2 - .12
-        while x < w / 2 + .08:
-            tw = rng.uniform(.15, .23)
-            m.box((x + tw / 2, low + .03 + t * (high - low), front_z + .06 - t * (front_z - back_z)), (tw - .012, .03, .24),
-                  rng.choice([WOOD, WARM, BROWN, OAK]), pitch=slope + rng.uniform(-2, 2), roll=rng.uniform(-1.5, 1.5), chamfer=.006, edge=OAK)
-            x += tw
-
-
-def plank_wall(m, w, z, height, y0=-.05):
-    x = -w / 2 + .04
-    while x < w / 2 - .06:
-        tw = rng.uniform(.13, .19)
-        m.box((x + tw / 2, y0 + height / 2 + rng.uniform(-.02, .02), z), (tw - .01, height, .03), rng.choice([WOOD, WARM, BROWN, TAN]), chamfer=.006, edge=OAK)
-        x += tw
 
 
 def still_house():
@@ -203,29 +161,7 @@ X0, X1, Z0, Z1 = -3.1, .55, -1.85, -3.15      # coordenadas de Game (orilla dere
 def wharf():
     """Muelle de carga de madera en la orilla: tablones, vigas, pilotes al mar y escalones a la arena."""
     m = Model("Wharf")
-    x = X0
-    while x < X1:                             # tablones de la arena al mar
-        tw = min(rng.uniform(.14, .19), X1 - x)
-        m.box((x + tw / 2, TOP - .03 + rng.uniform(-.006, .006), (Z0 + Z1) / 2 + rng.uniform(-.03, .03)), (tw - .014, .05, Z0 - Z1 + .06),
-              rng.choice([WOOD, WARM, BROWN, TAN, WOOD]), roll=rng.uniform(-.8, .8), chamfer=.008, edge=OAK)
-        x += tw
-    for z in (Z0 - .1, (Z0 + Z1) / 2, Z1 + .1):
-        m.box(((X0 + X1) / 2, TOP - .11, z), (X1 - X0, .1, .1), DARK, chamfer=.01, edge=BROWN)
-    m.box(((X0 + X1) / 2, TOP - .09, Z1 - .02), (X1 - X0 + .04, .14, .04), BROWN, chamfer=.008, edge=OAK)   # cantonera al mar
-    m.box((X0 - .02, TOP - .09, (Z0 + Z1) / 2), (.04, .14, Z0 - Z1 + .04), BROWN, chamfer=.008, edge=OAK)
-    x = X0 + .1
-    while x < X1:                             # pilotes al mar (asoman como bitas)
-        top = m.log((x, .25, Z1 - .02), TOP - .25 + .14, .055, lean=.01, sides=7)
-        if rng.random() < .4:
-            m.wrap((top.x, top.y - .1, top.z), .062, turns=2)
-        x += rng.uniform(.55, .7)
-    for x in (X0 + .1, X1 - .1):
-        for z in (Z0 - .05, (Z0 + Z1) / 2):
-            m.log((x, .4, z), TOP - .45, .05, lean=0, sides=6)
-    for k in range(2):                        # escalones a la arena
-        m.box((-2.2, .84 - k * .09, Z0 + .13 + k * .17), (.8, .05, .19), rng.choice([WOOD, WARM]), chamfer=.008, edge=OAK)
-        for s in (-1, 1):
-            m.box((-2.2 + s * .38, .79 - k * .09, Z0 + .13 + k * .17), (.04, .1, .19), BROWN, chamfer=.006)
+    plank_deck(m, X0, X1, Z0, Z1, TOP, steps_x=-2.2)
     return [m.build()]
 
 
