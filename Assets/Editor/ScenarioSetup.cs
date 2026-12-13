@@ -36,19 +36,19 @@ public static class ScenarioSetup
     /// <summary>
     /// Pieza en coordenadas de mundo de Game: se apoya sobre la altura y (arena 0.72, muelle 0.96) y gira yaw.
     /// Para escenarios armados como un lugar completo; baseAtPivot = respetar el pivote (modelos hechos en su lugar o que flotan);
-    /// sways = se balancea en el agua.
+    /// sways = se balancea en el agua; pirateSails = barco CatBorg con las velas de calavera izadas.
     /// </summary>
     struct Placed
     {
-        public string prefab; public float x, y, z, yaw, scale; public bool baseAtPivot, sways;
+        public string prefab; public float x, y, z, yaw, scale; public bool baseAtPivot, sways, pirateSails;
         public Placed(string prefab, float x, float y, float z, float yaw, float scale, bool baseAtPivot = false)
-        { this.prefab = prefab; this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.scale = scale; this.baseAtPivot = baseAtPivot; sways = false; }
+        { this.prefab = prefab; this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.scale = scale; this.baseAtPivot = baseAtPivot; sways = pirateSails = false; }
     }
 
     struct Layout
     {
         public string name; public string[] hideGroups; public Piece[] pieces; public Placed[] placed;
-        public Rect? clearing; // claro sin palmeras (x, z de mundo): con Arboles en hideGroups, las de afuera se vuelven a poner
+        public Rect[] clearings; // claros sin palmeras (x, z de mundo): con Arboles en hideGroups, las de afuera se vuelven a poner
     }
 
     // Modelos propios (Blender, fuente en ArtSource/): sin material propio, usan el de la paleta de CatBorg.
@@ -96,7 +96,7 @@ public static class ScenarioSetup
         {
             name = "Mercado",
             hideGroups = new[] { "Extras", "Arboles" },
-            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: ahí van los puestos
+            clearings = new[] { new Rect(1.5f, -3.7f, 3.6f, 9.9f) }, // atrás de la grilla: ahí van los puestos
             // Calle de puestos detrás de la grilla + muelle de carga de piedra en la orilla derecha.
             placed = new[]
             {
@@ -125,7 +125,7 @@ public static class ScenarioSetup
         {
             name = "FabricaCanones",
             hideGroups = new[] { "Extras", "Arboles" },
-            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: herrería, horno y carbonera
+            clearings = new[] { new Rect(1.5f, -3.7f, 3.6f, 9.9f) }, // atrás de la grilla: herrería, horno y carbonera
             // Fundición detrás de la grilla + patio de colada en la orilla derecha.
             // Sin cañones enteros de decor: se confundirían con los que el jugador arrastra (en los moldes solo va la silueta).
             placed = new[]
@@ -147,7 +147,7 @@ public static class ScenarioSetup
         {
             name = "Destileria",
             hideGroups = new[] { "Extras", "Arboles" },
-            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: alambique, cubas y estante de barricas
+            clearings = new[] { new Rect(1.5f, -3.7f, 3.6f, 9.9f) }, // atrás de la grilla: alambique, cubas y estante de barricas
             // Destilería de ron detrás de la grilla + muelle de carga de barricas en la orilla derecha. Modelos: ArtSource/distillery/distillery.py
             placed = new[]
             {
@@ -170,7 +170,7 @@ public static class ScenarioSetup
         {
             name = "Taberna",
             hideGroups = new[] { "Extras", "Arboles" },
-            clearing = new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: barra, fogón y mesas con sombrilla
+            clearings = new[] { new Rect(1.5f, -3.7f, 3.6f, 9.9f) }, // atrás de la grilla: barra, fogón y mesas con sombrilla
             // Taberna al aire libre detrás de la grilla + terraza con guirnalda de faroles en el muelle. Modelos: ArtSource/tavern/tavern.py
             placed = new[]
             {
@@ -186,10 +186,44 @@ public static class ScenarioSetup
                 new Placed(Models + "Tavern_Dice.obj", -3.8f, OnGround, -1.65f, -60f, 1f, baseAtPivot: true),
             },
         },
+        new Layout
+        {
+            name = "FlotaEnemiga",
+            // Los barcos del decor base dejan lugar a la flota. Quedan el bote y "Break Ship": sobre ese naufragio crecen las palmeras de la izquierda.
+            hideGroups = new[] { "Extras", "Arboles", "Barcos/Ship(Whiite)01", "Barcos/Ship(Whiite)02", "Barcos/Ship(Whiite)03", "Barcos/Ship(Red)02" },
+            clearings = new[]
+            {
+                new Rect(1.5f, -3.7f, 3.6f, 9.9f), // atrás de la grilla: campamento de desembarco
+                new Rect(1.5f, -9f, 7.5f, 4.8f),   // orilla derecha: tapaban la calavera del buque insignia
+            },
+            // La flota pirata desembarcó: barcos con velas de calavera, campamento con empalizada y muelle de pólvora.
+            // Modelos: ArtSource/fleet/fleet.py. Sin cañones de decor (se confundirían con los del jugador).
+            placed = new[]
+            {
+                new Placed(CatBorg + "99_Ship_L2.prefab", 6.4f, -0.12f, -6.6f, -62f, 0.82f, baseAtPivot: true) { sways = true, pirateSails = true },
+                new Placed(CatBorg + "99_Ship_L1.prefab", 16f, -0.1f, -5.5f, -78f, 0.8f, baseAtPivot: true) { sways = true, pirateSails = true },
+                new Placed(CatBorg + "99_Ship_L1.prefab", 12f, -0.2f, 11.5f, -122f, 1f, baseAtPivot: true) { sways = true, pirateSails = true },
+                new Placed(CatBorg + "99_Ship_L2.prefab", 21f, -0.25f, 13f, -115f, 1.1f, baseAtPivot: true) { sways = true, pirateSails = true },
+                new Placed(Models + "Fleet_CommandTent.obj", 3.5f, OnGround, 3.55f, -80f, 1.2f, baseAtPivot: true),
+                new Placed(Models + "Fleet_SignalTower.obj", 3.8f, OnGround, 1.2f, -90f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_ArmsRack.obj", 3.35f, OnGround, -0.9f, -98f, 1.05f, baseAtPivot: true),
+                new Placed(Models + "Fleet_Palisade.obj", 4.95f, OnGround, 2.3f, -86f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_Palisade.obj", 4.95f, OnGround, -0.3f, -92f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_Palisade.obj", 4.65f, OnGround, -2.7f, -106f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_WarBanner.obj", 2.75f, OnGround, 2.3f, -85f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_WarBanner.obj", 2.75f, OnGround, 4.95f, -75f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_Landing.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_Longboat.obj", -2.4f, 0.5f, -4.35f, 12f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Fleet_Longboat.obj", 1.2f, 0.5f, -5.7f, -50f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Fleet_Longboat.obj", 5.2f, 0.5f, 9.0f, 215f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Fleet_WarTable.obj", -3.5f, OnGround, 4.2f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Fleet_Anchor.obj", -4.05f, OnGround, -1.2f, -78f, 1f, baseAtPivot: true),
+            },
+        },
     };
 
     // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 0, 0, 0, 0, 0 };
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 0, 0, 0, 0 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);
@@ -280,7 +314,7 @@ public static class ScenarioSetup
         var root = new GameObject($"Scenario_{layout.name}");
         var ground = AddGroundColliders();
         foreach (var p in layout.placed ?? new Placed[0]) ok &= AddPlaced(p, root.transform, layout.name, ground);
-        if (layout.clearing.HasValue) ReplantTrees(layout.clearing.Value, root.transform);
+        if (layout.clearings != null) ReplantTrees(layout.clearings, root.transform);
         foreach (var p in layout.pieces ?? new Piece[0])
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(p.prefab);
@@ -331,15 +365,15 @@ public static class ScenarioSetup
         return GroundY;
     }
 
-    // Copia las palmeras del decor base que quedan fuera del claro.
-    static void ReplantTrees(Rect clearing, Transform root)
+    // Copia las palmeras del decor base que quedan fuera de los claros.
+    static void ReplantTrees(Rect[] clearings, Transform root)
     {
         var trees = new GameObject("Arboles").transform;
         trees.SetParent(root, false);
         foreach (Transform tree in GameObject.Find("MapaNivel (decor)/Decoracion/Arboles").transform)
         {
             var pos = tree.position;
-            if (clearing.Contains(new Vector2(pos.x, pos.z))) continue;
+            if (System.Array.Exists(clearings, c => c.Contains(new Vector2(pos.x, pos.z)))) continue;
             var src = PrefabUtility.GetCorrespondingObjectFromOriginalSource(tree.gameObject);
             var copy = (GameObject)PrefabUtility.InstantiatePrefab(src, trees);
             copy.transform.SetPositionAndRotation(pos, tree.rotation);
@@ -363,9 +397,33 @@ public static class ScenarioSetup
         go.transform.localScale = Vector3.one * p.scale;
         if (!p.baseAtPivot) RestOn(go, p.y);
         if (p.prefab.StartsWith(Models)) DressOwnModel(go);
-        if (p.sways) go.AddComponent<DecorSway>();
+        if (p.pirateSails) RaisePirateSails(go);
+        if (p.sways) AddSway(go, isShip: p.pirateSails);
         foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c); // nunca robar clicks del drag
         return true;
+    }
+
+    // El barco CatBorg trae tres juegos de velas (Brits, Clean, Pirates): quedan solo las de calavera.
+    static void RaisePirateSails(GameObject ship)
+    {
+        PrefabUtility.UnpackPrefabInstance(ship, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); // si no, no deja borrar hijos
+        foreach (var t in ship.GetComponentsInChildren<Transform>(true))
+        {
+            if (t == null || !t.name.StartsWith("Seal_")) continue;
+            if (t.name.Contains("Pirates")) t.gameObject.SetActive(true);
+            else Object.DestroyImmediate(t.gameObject);
+        }
+    }
+
+    static void AddSway(GameObject go, bool isShip)
+    {
+        var sway = go.AddComponent<DecorSway>();
+        if (!isShip) return;
+        // un barco grande se mece más lento y menos que un bote
+        var so = new SerializedObject(sway);
+        so.FindProperty("period").floatValue = 7.5f;
+        so.FindProperty("rollDegrees").floatValue = 1.3f;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void EnsureModelImport(string path)

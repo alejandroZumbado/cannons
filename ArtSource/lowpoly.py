@@ -40,6 +40,8 @@ class Model:
         self.name = name
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
+        self.part = self.bm.verts.layers.int.new("part")   # ver mark()
+        self.parts = 0
 
     def paint(self, faces, color):
         u, v = (color[0] + .5) / 8, 1 - (color[1] + .5) / 8
@@ -126,13 +128,19 @@ class Model:
 
     def mark(self):
         """Punto de partida de una sub-pieza: pasarlo a transform_from para moverla/rotarla entera."""
-        return len(self.bm.verts)
+        # Sello por vertice y no indice: el bisel borra vertices y Blender reusa esos lugares para los nuevos,
+        # asi que "del indice N en adelante" mezclaba piezas viejas con la nueva.
+        self.parts += 1
+        for v in self.bm.verts:
+            if v[self.part] == 0:
+                v[self.part] = self.parts
+        return self.parts
 
     def transform_from(self, start, matrix):
         """Aplica matrix a todo lo agregado desde mark() (sillas volcadas, piezas armadas en el origen)."""
-        self.bm.verts.ensure_lookup_table()
-        for i in range(start, len(self.bm.verts)):
-            self.bm.verts[i].co = matrix @ self.bm.verts[i].co
+        for v in self.bm.verts:
+            if v[self.part] == 0 or v[self.part] > start:
+                v.co = matrix @ v.co
 
     def build(self):
         for v in self.bm.verts:
@@ -176,6 +184,93 @@ def chalk_x(m, c, size, yaw=0):
     """Marca de tiza en la tapa de una barrica que mira a +z (girada yaw)."""
     for roll in (40, -40):
         m.box(c, (size, size * .16, .01), WHITE, yaw=yaw, roll=roll, chamfer=0)
+
+
+def clinker_hull(m, strake_colors):
+    """Casco de bote de tingladillo (tablas solapadas), proa hacia +z, largo 1.7, quilla en y=0; un color por traca
+    (de abajo a arriba). Devuelve section(t) -> (z, media manga, borda, quilla) con t 0 popa .. 1 proa."""
+    n = 12
+    def section(t):                       # t 0 popa .. 1 proa
+        z = -.8 + 1.65 * t
+        half = .34 * (1 - max(0, (t - .45) / .55) ** 2.1) * (.78 + .22 * min(1, t / .35))
+        sheer = .34 + .17 * max(0, t - .4) ** 1.5 * 2 + .05 * (1 - t) ** 2
+        keel = .0 + .16 * max(0, (t - .72) / .28) ** 2
+        return z, max(half, .012), sheer, keel
+    strakes = len(strake_colors)
+    for side in (-1, 1):
+        for s in range(strakes):
+            a0, a1 = s / strakes, (s + 1) / strakes
+            rows = []
+            for i in range(n + 1):
+                z, half, sheer, keel = section(i / n)
+                def pt(a, out):
+                    ang = a * math.pi / 2
+                    return (side * (math.sin(ang) ** .8 * half + out), keel + (sheer - keel) * (1 - math.cos(ang)) ** .85, z)
+                o = .012 * min(1, half / .08)
+                rows.append([pt(a0, o + .006), pt(a1, o), pt(a1, o - .022), pt(a0, o - .016)])
+            verts = [v for r in rows for v in r]
+            faces = [(i * 4 + k, i * 4 + (k + 1) % 4, i * 4 + 4 + (k + 1) % 4, i * 4 + 4 + k) for i in range(n) for k in range(4)]
+            faces += [(0, 1, 2, 3), tuple(n * 4 + k for k in (3, 2, 1, 0))]
+            m.mesh(verts, faces, strake_colors[s])
+        # borda
+        rail = []
+        for i in range(n + 1):
+            z, half, sheer, _ = section(i / n)
+            rail.append((side * half, sheer + .008, z))
+        m.tube(rail, .021, OAK, sides=5)
+    # espejo de popa, roda de proa y quilla
+    z, half, sheer, keel = section(0)
+    ring = [(math.sin(a * math.pi / 2) ** .8 * half, keel + (sheer - keel) * (1 - math.cos(a * math.pi / 2)) ** .85) for a in (0, .25, .5, .75, 1)]
+    prof = [(x, y) for x, y in reversed(ring)] + [(-x, y) for x, y in ring[1:]]
+    k = len(prof)
+    m.mesh([(x, y, z + d) for d in (-.025, .02) for x, y in prof],
+           [tuple(range(k)), tuple(reversed(range(k, 2 * k)))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], WARM)
+    m.tube([(0, -.02, -.8), (0, -.02, .35), (0, .05, .62), (0, .2, .83), (0, .56, .9)], [.024, .024, .026, .028, .022], BROWN, sides=5, cap_color=OAK)
+    return section
+
+
+def sheet(m, f, nu, nv, color, thick=.012):
+    """Tela con dos caras: f(u, v) -> punto, u y v de 0 a 1; color fijo o funcion (iu, iv) -> color (rayas).
+    Va como lamina cerrada porque Unity no dibuja la cara de atras."""
+    P = [[Vector(f(i / nu, j / nv)) for j in range(nv + 1)] for i in range(nu + 1)]
+
+    def normal(i, j):
+        du = P[min(i + 1, nu)][j] - P[max(i - 1, 0)][j]
+        dv = P[i][min(j + 1, nv)] - P[i][max(j - 1, 0)]
+        n = du.cross(dv)
+        return n.normalized() if n.length > 1e-9 else Vector((0, 1, 0))
+
+    top, low = ([[m.bm.verts.new(P[i][j] + normal(i, j) * s * thick / 2) for j in range(nv + 1)]
+                 for i in range(nu + 1)] for s in (1, -1))
+    pick = color if callable(color) else lambda i, j: color
+    for i in range(nu):
+        for j in range(nv):
+            for g in (top, low):
+                m.paint([m.bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]))], pick(i, j))
+        for j in (0, nv):
+            m.paint([m.bm.faces.new((top[i][j], top[i + 1][j], low[i + 1][j], low[i][j]))], pick(i, min(j, nv - 1)))
+    for j in range(nv):
+        for i in (0, nu):
+            m.paint([m.bm.faces.new((top[i][j], top[i][j + 1], low[i][j + 1], low[i][j]))], pick(min(i, nu - 1), j))
+
+
+def at(x, y, z, yaw=0, pitch=0, roll=0):
+    """Matriz de lugar (grados) para transform_from."""
+    return Matrix.Translation(Vector((x, y, z))) @ Euler(
+        (math.radians(pitch), math.radians(yaw), math.radians(roll)), 'ZXY').to_matrix().to_4x4()
+
+
+def hanging_lantern(m, g, top, drop=.22):
+    """Farol colgado de un punto: cadena, techo y base de hierro en m; vidrio en g (brilla)."""
+    t = Vector(top)
+    m.tube([t, t - Vector((0, drop, 0))], .006, IRON, sides=4)
+    c = t - Vector((0, drop + .09, 0))
+    lathe(m, (c.x, c.y + .07, c.z), [(.075, 0), (.02, .05)], IRON, sides=6)
+    lathe(m, (c.x, c.y - .09, c.z), [(.07, 0), (.07, .02)], IRON, sides=6)
+    for k in range(4):                         # montantes
+        a = math.pi / 4 + k * math.pi / 2
+        m.box((c.x + math.cos(a) * .055, c.y - .01, c.z + math.sin(a) * .055), (.012, .16, .012), IRON, chamfer=0)
+    g.box((c.x, c.y - .01, c.z), (.085, .14, .085), YELLOW, chamfer=0)
 
 
 def shed_roof(m, w, front_z, back_z, low, high):
@@ -290,7 +385,7 @@ def export(path, objs):
                           export_uv=True, export_object_groups=True, export_normals=True, forward_axis='NEGATIVE_Z', up_axis='Y')
 
 
-def shot(objs, path):
+def shot(objs, path, front=False):
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE_NEXT'
     sc.render.resolution_x, sc.render.resolution_y = 900, 600
@@ -306,7 +401,8 @@ def shot(objs, path):
     sun = bpy.data.objects.new("S", bpy.data.lights.new("S", 'SUN'))
     sun.data.energy = 3
     sun.rotation_euler = (.7, .3, -.4)
-    d = Vector((1, .75, .75)).normalized()   # vista parecida a la de Game (desde -x de Unity, arriba)
+    # vista parecida a la de Game (desde -x de Unity, arriba); front = mirando la cara +z del modelo
+    d = Vector((.45, -1, .6) if front else (1, .75, .75)).normalized()
     cam.location = c + d * r * 3.3
     cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     for o in (cam, sun):
@@ -317,7 +413,7 @@ def shot(objs, path):
 
 
 def run(models):
-    """Exporta cada modelo a OUT; con "-- shots CARPETA" ademas guarda un preview de cada uno."""
+    """Exporta cada modelo a OUT; con "-- shots CARPETA [front]" ademas guarda un preview de cada uno."""
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     os.makedirs(OUT, exist_ok=True)
     for name, fn in models.items():
@@ -326,4 +422,4 @@ def run(models):
         objs = fn()
         export(os.path.join(OUT, name + ".obj"), objs)
         if args[:1] == ["shots"]:
-            shot(objs, os.path.join(args[1], name + ".png"))
+            shot(objs, os.path.join(args[1], name + ".png"), front="front" in args)

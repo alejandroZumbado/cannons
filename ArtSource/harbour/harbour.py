@@ -10,7 +10,7 @@ from mathutils import Vector
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import lowpoly as lp  # noqa: E402
-from lowpoly import BROWN, CREAM, DARK, OAK, ORANGE, PALE, ROPE, TAN, WARM, WOOD, YELLOW, Model, rng  # noqa: E402
+from lowpoly import BROWN, CREAM, DARK, OAK, ORANGE, PALE, ROPE, TAN, WARM, WOOD, YELLOW, Model, clinker_hull, rng  # noqa: E402
 
 PLANKS = [WOOD, WOOD, WOOD, WARM, BROWN, TAN]
 WHITE, GREY, BLACK = (0, 0), (3, 0), (7, 0)
@@ -108,44 +108,7 @@ def lantern():
 def rowboat():
     """Bote de pesca con tingladillo (tablas solapadas). Proa hacia +z, largo 1.7, quilla en y=0."""
     m = Model("Boat")
-    n = 12
-    def section(t):                       # t 0 popa .. 1 proa
-        z = -.8 + 1.65 * t
-        half = .34 * (1 - max(0, (t - .45) / .55) ** 2.1) * (.78 + .22 * min(1, t / .35))
-        sheer = .34 + .17 * max(0, t - .4) ** 1.5 * 2 + .05 * (1 - t) ** 2
-        keel = .0 + .16 * max(0, (t - .72) / .28) ** 2
-        return z, max(half, .012), sheer, keel
-    strakes = 4
-    cols = [WOOD, BROWN, WOOD, RED]       # ultima traca pintada
-    for side in (-1, 1):
-        for s in range(strakes):
-            a0, a1 = s / strakes, (s + 1) / strakes
-            rows = []
-            for i in range(n + 1):
-                z, half, sheer, keel = section(i / n)
-                def pt(a, out):
-                    ang = a * math.pi / 2
-                    return (side * (math.sin(ang) ** .8 * half + out), keel + (sheer - keel) * (1 - math.cos(ang)) ** .85, z)
-                o = .012 * min(1, half / .08)
-                rows.append([pt(a0, o + .006), pt(a1, o), pt(a1, o - .022), pt(a0, o - .016)])
-            verts = [v for r in rows for v in r]
-            faces = [(i * 4 + k, i * 4 + (k + 1) % 4, i * 4 + 4 + (k + 1) % 4, i * 4 + 4 + k) for i in range(n) for k in range(4)]
-            faces += [(0, 1, 2, 3), tuple(n * 4 + k for k in (3, 2, 1, 0))]
-            m.mesh(verts, faces, cols[s])
-        # borda
-        rail = []
-        for i in range(n + 1):
-            z, half, sheer, _ = section(i / n)
-            rail.append((side * half, sheer + .008, z))
-        m.tube(rail, .021, OAK, sides=5)
-    # espejo de popa, roda de proa y quilla
-    z, half, sheer, keel = section(0)
-    ring = [(math.sin(a * math.pi / 2) ** .8 * half, keel + (sheer - keel) * (1 - math.cos(a * math.pi / 2)) ** .85) for a in (0, .25, .5, .75, 1)]
-    prof = [(x, y) for x, y in reversed(ring)] + [(-x, y) for x, y in ring[1:]]
-    k = len(prof)
-    m.mesh([(x, y, z + d) for d in (-.025, .02) for x, y in prof],
-           [tuple(range(k)), tuple(reversed(range(k, 2 * k)))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], WARM)
-    m.tube([(0, -.02, -.8), (0, -.02, .35), (0, .05, .62), (0, .2, .83), (0, .56, .9)], [.024, .024, .026, .028, .022], BROWN, sides=5, cap_color=OAK)
+    section = clinker_hull(m, [WOOD, BROWN, WOOD, RED])   # ultima traca pintada
     # piso, cuadernas, bancos
     for x in (-.13, 0, .13):
         m.box((x, .1, -.22), (.115, .02, .95), TAN, chamfer=.005, edge=OAK)

@@ -62,25 +62,6 @@ def chair(m, matrix):
     m.transform_from(start, matrix)
 
 
-def at(x, y, z, yaw=0, pitch=0, roll=0):
-    """Matriz de lugar (grados) para transform_from."""
-    return Matrix.Translation(Vector((x, y, z))) @ Euler(
-        (math.radians(pitch), math.radians(yaw), math.radians(roll)), 'ZXY').to_matrix().to_4x4()
-
-
-def hanging_lantern(m, g, top, drop=.22):
-    """Farol colgado de un punto: cadena, techo y base de hierro en m; vidrio en g (brilla)."""
-    t = Vector(top)
-    m.tube([t, t - Vector((0, drop, 0))], .006, IRON, sides=4)
-    c = t - Vector((0, drop + .09, 0))
-    lathe(m, (c.x, c.y + .07, c.z), [(.075, 0), (.02, .05)], IRON, sides=6)
-    lathe(m, (c.x, c.y - .09, c.z), [(.07, 0), (.07, .02)], IRON, sides=6)
-    for k in range(4):                         # montantes
-        a = math.pi / 4 + k * math.pi / 2
-        m.box((c.x + math.cos(a) * .055, c.y - .01, c.z + math.sin(a) * .055), (.012, .16, .012), IRON, chamfer=0)
-    g.box((c.x, c.y - .01, c.z), (.085, .14, .085), YELLOW, chamfer=0)
-
-
 def plate(m, c, color=PALE):
     lathe(m, c, [(.05, 0), (.075, .015), (.075, .02)], color, sides=10, cap=color)
 
