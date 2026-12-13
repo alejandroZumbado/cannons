@@ -220,10 +220,33 @@ public static class ScenarioSetup
                 new Placed(Models + "Fleet_Anchor.obj", -4.05f, OnGround, -1.2f, -78f, 1f, baseAtPivot: true),
             },
         },
+        new Layout
+        {
+            name = "Armeria",
+            hideGroups = new[] { "Extras", "Arboles", "Barcos/Ship(Whiite)02" }, // ese barco tapaba el muelle de tiro y las dianas
+            clearings = new[] { new Rect(1.5f, -3.7f, 3.6f, 9.9f), new Rect(5f, -4.2f, 2.8f, 3f), new Rect(2f, -6f, 2f, 2f) }, // atrás de la grilla: taller, armero y polvorín
+            // Armería: taller del armero y polvorín detrás de la grilla + muelle de tiro con dianas flotantes. Modelos: ArtSource/armory/armory.py
+            placed = new[]
+            {
+                new Placed(Models + "Armory_Shop.obj", 3.5f, OnGround, 3.55f, -80f, 1.2f, baseAtPivot: true),
+                new Placed(Models + "Armory_Rack.obj", 3.4f, OnGround, 1.15f, -90f, 1.05f, baseAtPivot: true),
+                new Placed(Models + "Armory_Magazine.obj", 3.6f, OnGround, -1.1f, -100f, 1.1f, baseAtPivot: true),
+                new Placed(CatBorg + "01_House_3.prefab", 6.4f, OnGround, -2f, 84f, 0.42f),
+                // letrero de techo (mosquetes): va sobre la casa, como en la demo de CatBorg
+                new Placed(CatBorg + "06_MusketShop_Banner.prefab", 6.4f, 1.85f, -2f, 84f, 0.4f),
+                new Placed(Models + "Armory_Range.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Armory_Crate.obj", 1.5f, OnGround, -2.75f, -75f, 1f, baseAtPivot: true),
+                new Placed(Models + "Armory_Target.obj", -1.5f, 0.5f, -4.7f, -40f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Armory_Target.obj", 2f, 0.5f, -5.6f, -48f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Armory_Target.obj", 5.5f, 0.5f, -6.6f, -55f, 1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Armory_Workbench.obj", -3.6f, OnGround, 4.2f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Armory_Grindstone.obj", -3.9f, OnGround, -1.6f, -65f, 1f, baseAtPivot: true),
+            },
+        },
     };
 
     // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 0, 0, 0, 0 };
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 0 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);

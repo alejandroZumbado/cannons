@@ -22,60 +22,11 @@ TOP = .93                                      # cara de arriba del muelle, como
 
 # ---------- piezas chicas ----------
 
-def prism(m, pts, z0, z1, color):
-    """Poligono plano (x, y) con espesor: emblemas y siluetas."""
-    k = len(pts)
-    m.mesh([(x, y, z) for z in (z0, z1) for x, y in pts],
-           [tuple(reversed(range(k))), tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], color)
-
-
 def flat(m, pts, y, h, color):
     """Poligono (x, z) acostado con espesor h (dibujos de la carta)."""
     k = len(pts)
     m.mesh([(x, yy, z) for yy in (y, y + h) for x, z in pts],
            [tuple(range(k)), tuple(reversed(range(k, 2 * k)))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], color)
-
-
-def oval(cx, cy, rx, ry, n=10):
-    return [(cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n)) for k in range(n)]
-
-
-def skull(m, matrix, s, bones=True):
-    """Calavera de la flota mirando a +z, alto ~s, centrada en matrix."""
-    start = m.mark()
-    if bones:
-        for roll in (32, -32):
-            m.box((0, -.18 * s, .004), (1.5 * s, .13 * s, .008), CREAM, roll=roll, chamfer=0)
-            a = math.radians(roll)
-            for e in (-1, 1):
-                for q in (-1, 1):              # nudillos del hueso
-                    x, y = e * .75 * s, q * .07 * s
-                    prism(m, oval(x * math.cos(a) - y * math.sin(a), -.18 * s + x * math.sin(a) + y * math.cos(a), .09 * s, .09 * s, 6), 0, .01, CREAM)
-    prism(m, [(x * s, y * s) for x, y in ((-.22, -.42), (.22, -.42), (.25, -.1), (-.25, -.1))], .004, .018, WHITE)
-    prism(m, oval(0, .12 * s, .42 * s, .36 * s, 12), .006, .02, WHITE)
-    for e in (-1, 1):
-        prism(m, oval(e * .17 * s, .06 * s, .115 * s, .12 * s, 7), .012, .026, BLACK)
-        m.box((e * .075 * s, -.33 * s, .016), (.025 * s, .15 * s, .016), BLACK, chamfer=0)
-    prism(m, [(-.05 * s, -.14 * s), (.05 * s, -.14 * s), (0, -.04 * s)], .012, .026, BLACK)
-    m.transform_from(start, matrix)
-
-
-def cutlass(m, matrix, long=.62):
-    """Sable de abordaje: punta hacia +y, filo hacia +x, empunadura en el origen."""
-    start = m.mark()
-    n, spine, edge = 6, [], []
-    for i in range(n + 1):
-        t = i / n
-        bend = .1 * t * t
-        wide = .05 + .02 * math.sin(t * math.pi) if t < .99 else .004
-        spine.append((bend - .025, .08 + long * t))
-        edge.append((bend - .025 + wide, .08 + long * t * (.97 if t > .9 else 1)))
-    for i in range(n):
-        prism(m, [spine[i], edge[i], edge[i + 1], spine[i + 1]], -.007, .007, SILVER)
-    m.box((0, .07, 0), (.14, .025, .05), TRIM, chamfer=.005)
-    m.tube([(0, -.06, 0), (0, .07, 0)], .018, DARK, sides=6)
-    m.tube([(.06, .07, 0), (.075, .0, 0), (.04, -.06, 0), (0, -.07, 0)], .009, TRIM, sides=4)   # guarda
-    m.transform_from(start, matrix)
 
 
 def shield(m, matrix, r=.2, color=CLOTH_RED):
@@ -87,11 +38,6 @@ def shield(m, matrix, r=.2, color=CLOTH_RED):
         m.box((k * r * .36, 0, .03), (.01, r * 1.3, .006), DARK, chamfer=0)
     m.tube([(0, 0, .02), (0, 0, .055), (0, 0, .075)], [r * .33, r * .27, r * .1], SILVER, sides=8)
     m.transform_from(start, matrix)
-
-
-def powder_keg(m, c, axis=(0, 1, 0), length=.36, r=.14):
-    """Barril de polvora: negro con fleje rojo."""
-    cask(m, c, axis, length, r, wood=IRON, hoop=CLOTH_RED, head=WOOD, hoops=(-.4, -.16, .16, .4), sides=10)
 
 
 def flag(m, pole, width, height, color, emblem=0.):
