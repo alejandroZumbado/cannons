@@ -23,6 +23,13 @@ public class BtnHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         transform.localScale = Vector3.Lerp(transform.localScale, _targetScale, Time.unscaledDeltaTime * speed);
     }
 
+    // al ocultar el menú con el cursor encima no llega OnPointerExit: sin esto el botón reaparecía agrandado
+    void OnDisable()
+    {
+        _targetScale = _baseScale;
+        transform.localScale = _baseScale;
+    }
+
     public void OnPointerEnter(PointerEventData _)
     {
         _targetScale = _baseScale * hoverScale;

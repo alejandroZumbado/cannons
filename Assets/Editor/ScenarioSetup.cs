@@ -243,10 +243,29 @@ public static class ScenarioSetup
                 new Placed(Models + "Armory_Grindstone.obj", -3.9f, OnGround, -1.6f, -65f, 1f, baseAtPivot: true),
             },
         },
+        new Layout
+        {
+            name = "IslaTesoro",
+            hideGroups = new[] { "Extras", "Arboles", "Barcos/Ship(Whiite)02" }, // ese barco tapaba la lancha del botín y las rocas
+            clearings = new[] { new Rect(1.5f, -3.7f, 4.2f, 9.9f), new Rect(5f, -4.2f, 2.8f, 3f), new Rect(2f, -6f, 2f, 2f) }, // atrás de la grilla: altar, roca-calavera y naufragio
+            // Final del viaje: la roca-calavera derrama oro, el altar del ídolo, un galeón naufragado con la bodega llena
+            // y el muelle donde se pesa el botín. Modelos: ArtSource/treasure/treasure.py
+            placed = new[]
+            {
+                new Placed(Models + "Treasure_Shrine.obj", 3.3f, OnGround, 4.1f, -74f, 1f, baseAtPivot: true),
+                new Placed(Models + "Treasure_SkullRock.obj", 4.0f, OnGround, 1.2f, -88f, 1.05f, baseAtPivot: true),
+                new Placed(Models + "Treasure_Wreck.obj", 3.3f, OnGround, -1.8f, -102f, 0.95f, baseAtPivot: true),
+                new Placed(Models + "Treasure_Wharf.obj", 0f, 0f, 0f, 0f, 1f, baseAtPivot: true),
+                new Placed(Models + "Treasure_Boat.obj", -1.5f, 0.45f, -4.3f, 12f, 1.1f, baseAtPivot: true) { sways = true },
+                new Placed(Models + "Treasure_SeaStack.obj", 2.2f, 0.5f, -5.6f, -60f, 1.1f, baseAtPivot: true),
+                new Placed(Models + "Treasure_Dig.obj", -3.6f, OnGround, 4.2f, -80f, 1f, baseAtPivot: true),
+                new Placed(Models + "Treasure_Throne.obj", -4.15f, OnGround, -1.2f, -68f, 0.74f, baseAtPivot: true),
+            },
+        },
     };
 
     // Capítulo -> escenario (índice en Layouts + 1; 0 = Playa = decor base). Plan completo en INIT.md.
-    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 0 };
+    static readonly int[] ChapterScenario = { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8 };
 
     [MenuItem("Dev/Setup Scenarios")]
     static void RunFromMenu() => Run(rebuild: false);

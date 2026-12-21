@@ -142,10 +142,32 @@ class Model:
             if v[self.part] == 0 or v[self.part] > start:
                 v.co = matrix @ v.co
 
+    def fix_inside_out(self):
+        """Da vuelta las piezas cerradas que quedaron al reves (volumen negativo): recalc_face_normals adivina y
+        falla con algunas formas (montones, piezas torneadas), y Unity no dibuja la cara de atras."""
+        seen = set()
+        for first in self.bm.faces:
+            if first in seen:
+                continue
+            seen.add(first)
+            piece, closed, volume = [first], True, 0.
+            for f in piece:                        # la lista crece mientras se recorre: caras vecinas de la pieza
+                for e in f.edges:
+                    closed &= len(e.link_faces) == 2
+                    for g in e.link_faces:
+                        if g not in seen:
+                            seen.add(g)
+                            piece.append(g)
+                a = f.verts[0].co
+                volume += sum(a.dot(b.co.cross(c.co)) for b, c in zip(f.verts[1:], f.verts[2:]))
+            if closed and volume < 0:
+                bmesh.ops.reverse_faces(self.bm, faces=piece)
+
     def build(self):
         for v in self.bm.verts:
             v.co = to_blender(v.co)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        self.fix_inside_out()
         me = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(me)
         me.materials.append(palette_material())
