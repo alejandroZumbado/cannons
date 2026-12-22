@@ -106,8 +106,11 @@ public class WinUI : MonoBehaviour
 
     public void OnNextLevelPressed()
     {
-        LevelManager.Instance?.PlayNext();
+        if (AdPolicy.ShouldShowMidgame()) PortalSdk.ShowMidgame(PlayNext);
+        else PlayNext();
     }
+
+    static void PlayNext() => LevelManager.Instance?.PlayNext();
 
     public void OnMenuPressed()
     {

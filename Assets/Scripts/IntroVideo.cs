@@ -31,6 +31,8 @@ public class IntroVideo : MonoBehaviour
     static void PlayOnStartup()
     {
         if (SceneManager.GetActiveScene().name != MenuScene) return;
+        // CrazyGames pide entrar a jugar con un clic como mucho (2026-12-22): sin intro en el portal
+        if (PortalSdk.IsPortal && !Application.isEditor) return;
         new GameObject("IntroVideo").AddComponent<IntroVideo>();
     }
 

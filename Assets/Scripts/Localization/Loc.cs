@@ -35,6 +35,8 @@ public static class Loc
         ["game.options"]          = ("Options", "Opciones"),
         ["game.resume"]           = ("Resume", "Continuar"),
         ["game.retry"]            = ("Retry", "Reintentar"),
+        ["game.skip"]             = ("Skip level", "Saltar nivel"),
+        ["game.no_ad"]            = ("No ad available", "Sin anuncio"),
         ["game.volume"]           = ("Volume", "Volumen"),
         ["game.close"]            = ("Close", "Cerrar"),
         ["game.vibration_on"]     = ("Vibration: On", "Vibración: Sí"),

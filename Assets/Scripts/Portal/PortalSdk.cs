@@ -18,6 +18,86 @@ public static class PortalSdk
     static bool Active => CrazySDK.IsAvailable;
 #endif
 
+    // true solo dentro de CrazyGames (o localhost/Editor). Se detecta al ejecutar, así el
+    // mismo build sirve para GitHub Pages sin anuncios ni cambios. Vale antes del Init.
+    public static bool IsPortal
+    {
+        get
+        {
+#if CRAZYGAMES_SDK && (UNITY_WEBGL || UNITY_EDITOR)
+            return Active;
+#else
+            return false;
+#endif
+        }
+    }
+
+    // el portal respondió "anuncios desactivados" (Basic Launch): no ofrecer más botones de video
+    static bool adsDisabled;
+
+    // hay un anuncio pedido y sin respuesta (evita pedir dos con doble clic)
+    static bool adRunning;
+
+    // ¿se puede ofrecer un anuncio? false fuera del portal, con adblock o sin anuncios habilitados
+    public static bool AdsAvailable
+    {
+        get
+        {
+#if CRAZYGAMES_SDK && (UNITY_WEBGL || UNITY_EDITOR)
+            return !adsDisabled && Active && CrazySDK.IsInitialized
+                   && CrazySDK.Ad.AdblockStatus != AdblockStatus.Present;
+#else
+            return false;
+#endif
+        }
+    }
+
+    // anuncio entre niveles. onDone se llama siempre (visto, fallido o sin portal): nunca bloquea
+    public static void ShowMidgame(Action onDone) => ShowAd(false, onDone, onDone);
+
+    // anuncio con premio: onReward solo si se vio entero; onFail si no hubo anuncio
+    public static void ShowRewarded(Action onReward, Action onFail) => ShowAd(true, onReward, onFail);
+
+    // la pausa del juego y el silencio los hace el SDK (pauseGameDuringAd); acá solo se tapan los clics
+    static void ShowAd(bool rewarded, Action onFinished, Action onFail)
+    {
+        if (adRunning) return;
+#if CRAZYGAMES_SDK && (UNITY_WEBGL || UNITY_EDITOR)
+        if (AdsAvailable)
+        {
+            adRunning = true;
+            GameObject blocker = CreateAdBlocker();
+            void Close(Action next)
+            {
+                adRunning = false;
+                UnityEngine.Object.Destroy(blocker);
+                next?.Invoke();
+            }
+            CrazySDK.Ad.RequestAd(rewarded ? CrazyAdType.Rewarded : CrazyAdType.Midgame,
+                null,
+                error =>
+                {
+                    Debug.Log($"[PortalSdk] Sin anuncio: {error?.code} {error?.message}");
+                    if (error?.code != null && error.code.StartsWith("adsDisabled")) adsDisabled = true;
+                    Close(onFail);
+                },
+                () => Close(onFinished));
+            return;
+        }
+#endif
+        onFail?.Invoke();
+    }
+
+    // capa invisible encima de todo: sin ella se podría pulsar Menú mientras carga el anuncio
+    static GameObject CreateAdBlocker()
+    {
+        RectTransform canvas = UiFactory.CreateOverlayCanvas("AdBlocker", 32100, clickable: true);
+        UnityEngine.UI.Image panel = UiFactory.CreatePanel(canvas, "Block", Color.clear, blocksClicks: true);
+        UiFactory.Stretch(panel.rectTransform);
+        UnityEngine.Object.DontDestroyOnLoad(canvas.gameObject);
+        return canvas.gameObject;
+    }
+
     // true cuando el SDK terminó de inicializar (o cuando no hay portal: nada que esperar)
     public static bool Ready
     {

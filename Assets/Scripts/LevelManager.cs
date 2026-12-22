@@ -110,6 +110,13 @@ public class LevelManager : MonoBehaviour
         else LoadMenu();
     }
 
+    // "Saltar nivel" (premio por ver un video): cuenta como ganado y pasa al siguiente
+    public void SkipLevel()
+    {
+        LevelCompleted();
+        PlayNext();
+    }
+
     // valida password y salta al nivel correspondiente
     // retorna true si el password era válido
     public bool TryPassword(string input)

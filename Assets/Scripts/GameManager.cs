@@ -95,10 +95,23 @@ public class GameManager : MonoBehaviour
         _gameEnded = true;
         canDrag = false;
         LevelManager.Instance?.LevelCompleted();
+        AdPolicy.RegisterWin(_level);
         PortalSdk.GameplayStop();
+        CheerMilestone();
         AudioManager.PlayWinLvl();
         CelebrateWin();
         Invoke(nameof(ShowWinDelayed), 1.5f);
+    }
+
+    const int LevelsPerChapter = 25; // mismo tamaño de capítulo que la atmósfera y los escenarios
+
+    // CrazyGames pide usar "happytime" poco: solo al cerrar un capítulo o la campaña
+    void CheerMilestone()
+    {
+        LevelManager levels = LevelManager.Instance;
+        if (levels == null || levels.IsTestLevel) return;
+        int position = levels.CurrentLevelPosition;
+        if (position % LevelsPerChapter == 0 || !levels.HasNextLevel) PortalSdk.HappyTime();
     }
 
     void ShowWinDelayed() => winUI?.Show();
@@ -108,6 +121,7 @@ public class GameManager : MonoBehaviour
         if (_gameEnded) return;
         _gameEnded = true;
         canDrag = false;
+        AdPolicy.RegisterLoss(_level);
         AudioManager.PlayLoseLvl();
         PortalSdk.GameplayStop();
         CombatJuice.Lose();
