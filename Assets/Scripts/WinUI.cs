@@ -17,7 +17,11 @@ public class WinUI : MonoBehaviour
     private TMP_Text passwordCaption;
     private TMP_Text passwordValue;
 
-    void Awake() => gameObject.SetActive(false);
+    void Awake()
+    {
+        EndPanelFit.Install(gameObject); // tamaño fijo tapaba pantallas chicas (2026-12-21)
+        gameObject.SetActive(false);
+    }
 
     public void Show()
     {
