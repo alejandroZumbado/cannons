@@ -5,7 +5,9 @@ using UnityEngine;
 
 /// <summary>
 /// Iconos de Android (2026-12-23, OK de Alejandro): adaptable (fondo + frente), redondo y legacy, todos
-/// sacados de Assets/UI/iconApp.png con ArtSource/icon_adaptive/make_adaptive.py. Sin el adaptable,
+/// sacados de Assets/UI/iconApp.png. Desde 12-23 (tarde) las capas fg/bg y el redondo son los de la ficha
+/// Play (_fichas_play/CAN: escena a 81dp, más grande que make_adaptive.py); el monocromo lo añade
+/// AndroidMonochromeIcon al generar Gradle. Sin el adaptable,
 /// Android 8+ mostraba el icono achicado dentro de un círculo blanco. El icono por defecto (PC/WebGL)
 /// sigue siendo iconApp.png y no se toca. Idempotente. Basado en TSD (AppIconSetup).
 /// Headless: -executeMethod AppIconSetup.ApplyHeadless
