@@ -12,7 +12,7 @@ Package `com.drixwave.cannons`. Textos de ficha: `docs/store/listing.md`. ✅ li
 
 ## Icono en el APK/AAB
 - ✅ Icono por defecto: `Assets/UI/iconApp.png` 1024x1024 (Player Settings, Default Icon).
-- ❌ Adaptive icon Android (foreground/background 432): slots vacíos en `ProjectSettings.asset` (`m_BuildTargetPlatformIcons` Android, kind 2). Sin él, Android 8+ muestra el icono legacy achicado dentro de un círculo blanco. No hecho: espera el sí de Alejandro (sale de `iconApp.png`).
+- ✅ Adaptive icon Android (12-23): capas 432 de `iconApp.png` (`ArtSource/icon_adaptive/make_adaptive.py` → `Assets/UI/AdaptiveIcon/`), aplicadas con `Dev > Apply Android Icons` (legacy + round + adaptive). Commit `9990be2`.
 - ❌ Iconos legacy/round Android: también vacíos (cae al Default Icon; funciona, pero sin control por densidad).
 
 ## Políticas
@@ -38,4 +38,4 @@ Package `com.drixwave.cannons`. Textos de ficha: `docs/store/listing.md`. ✅ li
 - ❌ Prueba cerrada: si la cuenta es personal (creada después de 2023-11), 12 testers × 14 días seguidos antes de pedir producción. Ya decidido en CLAUDE.md (2026-10-01).
 
 ## Cerca de publicar
-Falta: capturas, privacy online, keystore + AAB, adaptive icon (recomendado), y en Play Console: cuenta, Data safety, IARC, prueba cerrada 14 días.
+Falta: capturas, privacy online, keystore + AAB, y en Play Console: cuenta, Data safety, IARC, prueba cerrada 14 días.
