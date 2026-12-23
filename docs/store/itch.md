@@ -4,7 +4,7 @@ Build: zip `E:\Users\Alejandro\Opal\Builds\Cannons_itch.zip` (`index.html` en la
 `Dev > Build WebGL (itch.io)` (headless `-executeMethod WebGLBuildScript.BuildItchHeadless`) → carpeta
 `Builds\Cannons_itch`, + `python scripts/zip_itch.py`. En itch.io el juego no tiene anuncios ni SDK de CrazyGames (SiteLock
 deja pasar `itch.zone`/`itch.io`, `PortalSetup.OtherHosts`). Guarda el progreso en el navegador.
-Sin pagos: HTML5 en itch solo admite donaciones, y se dejan apagadas (decisión 12-23: cero gastos/papeleo).
+Probar en local con `localhost` (no `127.0.0.1`: SiteLock congela el juego en hosts no listados). Sin pagos: HTML5 en itch solo admite donaciones, y se dejan apagadas (decisión 12-23: cero gastos/papeleo).
 
 ## Crear proyecto (https://itch.io/game/new)
 | Campo | Valor |
@@ -27,7 +27,7 @@ Sin pagos: HTML5 en itch solo admite donaciones, y se dejan apagadas (decisión 
 | Community | Comments |
 | Visibility | **Draft** para probar; luego **Public** |
 | Cover image | `docs/store/graphics/itch/cover_630x500.png` |
-| Screenshots | `docs/store/graphics/itch/shot_1..5_*.png` (1280x720; gameplay y victoria con la UI en español, capítulos sin piratas: si quiere, reemplazarlas por capturas en inglés jugando) |
+| Screenshots | `docs/store/graphics/itch/shot_1..5_*.png` (1280x720, UI en inglés: niveles 480/130/280, tutorial del nivel 1, victoria) |
 | Languages | English, Spanish |
 | Inputs | Mouse, Touchscreen |
 | Accessibility | (ninguna marcada) |
