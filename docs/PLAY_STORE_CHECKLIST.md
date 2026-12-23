@@ -16,10 +16,11 @@ Package `com.drixwave.cannons`. Textos de ficha: `docs/store/listing.md`. ✅ li
 - ❌ Iconos legacy/round Android: también vacíos (cae al Default Icon; funciona, pero sin control por densidad).
 
 ## Políticas
-- ❌ Política de privacidad pública: `docs/store/privacy.html` existe, pero `https://alejandrozumbado.github.io/cannons-build/privacy.html` da 404 (2026-12-16). Copiarla al repo `cannons-build` y pushear.
-- ❓ Data safety: build Android no recoge datos (sin anuncios, sin cuentas, Unity Analytics/Connect apagado en `UnityConnectSettings.asset`; el SDK CrazyGames solo existe en WebGL). Respuesta esperada: "no recopila ni comparte datos". Llenar en Play Console.
+- ⏳ Política de privacidad: `docs/store/privacy.html` (con anuncios Android + contacto) copiada a `cannons-build` en commit local `a591243`, sin push → https://alejandrozumbado.github.io/cannons-build/privacy.html (404 hasta el push).
+- ❓ Data safety (cambia 2026-12-23: Android con anuncios LevelPlay): declarar ID de publicidad + datos de dispositivo/diagnóstico/interacción con anuncios recogidos y compartidos por LevelPlay/Unity Ads (publicidad, prevención de fraude), cifrados en tránsito; el usuario no puede pedir borrado al desarrollador. Guías: LevelPlay https://docs.unity.com/en-us/grow/levelplay/platform/legal-resources/google-data-safety-questionnaire y Unity Ads https://docs.unity.com/en-us/grow/ads/privacy/google-data-safety (TSD: `docs/DATA_SAFETY.md`). Formulario "Advertising ID": sí (permiso `AD_ID` en `Assets/Plugins/Android/AndroidManifest.xml`).
 - ❓ Clasificación IARC: cuestionario en Play Console (violencia caricaturesca leve: piratas caen; sin chat, sin compras).
-- ❓ Público objetivo/familias: decidir rango de edad (si incluye <13, aplica la política de familias).
+- ✅ Público objetivo: 13+ (decidido por Alejandro 2026-12-23). Sin política de familias; COPPA sin marcar en `PrivacyConsent.cs`. Estética de dibujo: no usar señales "para niños" en la ficha.
+- ❌ `app-ads.txt`: en la raíz del dominio del "sitio web" de la ficha (propuesta común con TSD: https://alejandrozumbado.github.io/app-ads.txt, repo de usuario de GitHub Pages). Las líneas salen del panel de LevelPlay (Alejandro).
 
 ## Build y firma
 - ✅ Package definitivo `com.drixwave.cannons` (ProjectSettings `applicationIdentifier`). No cambiar nunca tras publicar.
@@ -31,7 +32,8 @@ Package `com.drixwave.cannons`. Textos de ficha: `docs/store/listing.md`. ✅ li
 - ❓ `Assets/Resources/TestLevels.asset` vacío antes del build de tienda (Resources siempre viaja).
 
 ## Monetización / cuenta
-- ✅ Sin anuncios ni IAP (ninguna referencia en `Assets/Scripts` ni paquetes). En Play: "No contiene anuncios", app gratuita.
+- ✅ Anuncios LevelPlay (2026-12-23): intersticial + recompensado "Saltar nivel", `Assets/Scripts/Portal/AndroidAds.cs`. En Play: "Contiene anuncios" = sí, app gratuita, sin IAP.
+- ❌ App en LevelPlay + App Key + 2 ad units → pegarlos en `AndroidAds.cs` (hoy vacíos = sin anuncios). `app-ads.txt` en el sitio web de la ficha.
 - ❓ Cuenta de desarrollador Play (Drixwave): ¿existe? ¿personal u organización?
 - ❌ Prueba cerrada: si la cuenta es personal (creada después de 2023-11), 12 testers × 14 días seguidos antes de pedir producción. Ya decidido en CLAUDE.md (2026-10-01).
 

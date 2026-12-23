@@ -17,6 +17,7 @@ public static class GameStorage
     public const string TutorialMoveSeenKey = "TutMoveSeen";
     public const string LanguageKey = "Language"; // ver Loc: 0 = idioma del sistema, 1 = EN, 2 = ES
     public const string HapticsKey = "Haptics";   // ver Haptics: 1 = vibra (Android, por defecto), 0 = no
+    public const string AdsConsentKey = "Ads_PrivacyConsent_v1"; // ver PrivacyConsent: -1 sin respuesta, 1 acepta, 0 no (solo Android)
     static readonly string[] IntKeys = { MaxLevelKey, MaxLevelIdKey, TutorialMergeSeenKey, TutorialMoveSeenKey, LanguageKey, HapticsKey };
     static readonly string[] FloatKeys = { MasterVolumeKey };
 

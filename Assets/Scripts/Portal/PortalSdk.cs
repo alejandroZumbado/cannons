@@ -38,7 +38,8 @@ public static class PortalSdk
     // hay un anuncio pedido y sin respuesta (evita pedir dos con doble clic)
     static bool adRunning;
 
-    // ¿se puede ofrecer un anuncio? false fuera del portal, con adblock o sin anuncios habilitados
+    // ¿se puede ofrecer un anuncio con premio? false fuera del portal, con adblock o sin anuncios habilitados;
+    // en Android, true si LevelPlay tiene uno cargado
     public static bool AdsAvailable
     {
         get
@@ -46,6 +47,9 @@ public static class PortalSdk
 #if CRAZYGAMES_SDK && (UNITY_WEBGL || UNITY_EDITOR)
             return !adsDisabled && Active && CrazySDK.IsInitialized
                    && CrazySDK.Ad.AdblockStatus != AdblockStatus.Present;
+#elif UNITY_ANDROID
+            // en Android solo se ofrece el video si ya hay uno cargado: un botón sin anuncio no sirve
+            return AndroidAds.IsReady(rewarded: true);
 #else
             return false;
 #endif
@@ -58,34 +62,51 @@ public static class PortalSdk
     // anuncio con premio: onReward solo si se vio entero; onFail si no hubo anuncio
     public static void ShowRewarded(Action onReward, Action onFail) => ShowAd(true, onReward, onFail);
 
-    // la pausa del juego y el silencio los hace el SDK (pauseGameDuringAd); acá solo se tapan los clics
+    // CrazyGames: la pausa y el silencio los hace el SDK (pauseGameDuringAd). Android: el anuncio abre otra
+    // pantalla y Unity queda en pausa. En los dos, acá solo se tapan los clics hasta la respuesta.
     static void ShowAd(bool rewarded, Action onFinished, Action onFail)
     {
         if (adRunning) return;
 #if CRAZYGAMES_SDK && (UNITY_WEBGL || UNITY_EDITOR)
         if (AdsAvailable)
         {
-            adRunning = true;
-            GameObject blocker = CreateAdBlocker();
-            void Close(Action next)
-            {
-                adRunning = false;
-                UnityEngine.Object.Destroy(blocker);
-                next?.Invoke();
-            }
-            CrazySDK.Ad.RequestAd(rewarded ? CrazyAdType.Rewarded : CrazyAdType.Midgame,
-                null,
-                error =>
-                {
-                    Debug.Log($"[PortalSdk] Sin anuncio: {error?.code} {error?.message}");
-                    if (error?.code != null && error.code.StartsWith("adsDisabled")) adsDisabled = true;
-                    Close(onFail);
-                },
-                () => Close(onFinished));
+            RunAd(onFinished, onFail, (done, failed) =>
+                CrazySDK.Ad.RequestAd(rewarded ? CrazyAdType.Rewarded : CrazyAdType.Midgame,
+                    null,
+                    error =>
+                    {
+                        Debug.Log($"[PortalSdk] Sin anuncio: {error?.code} {error?.message}");
+                        if (error?.code != null && error.code.StartsWith("adsDisabled")) adsDisabled = true;
+                        failed();
+                    },
+                    done));
+            return;
+        }
+#elif UNITY_ANDROID
+        if (AndroidAds.IsReady(rewarded))
+        {
+            RunAd(onFinished, onFail, (done, failed) => AndroidAds.Show(rewarded, done, failed));
             return;
         }
 #endif
         onFail?.Invoke();
+    }
+
+    // pone la capa de bloqueo, pide el anuncio y la quita en cuanto llega una de las dos respuestas
+    static void RunAd(Action onFinished, Action onFail, Action<Action, Action> request)
+    {
+        adRunning = true;
+        bool closed = false;
+        GameObject blocker = CreateAdBlocker();
+        void Close(Action next)
+        {
+            if (closed) return; // la segunda respuesta (si el SDK manda dos) no hace nada
+            closed = true;
+            adRunning = false;
+            UnityEngine.Object.Destroy(blocker);
+            next?.Invoke();
+        }
+        request(() => Close(onFinished), () => Close(onFail));
     }
 
     // capa invisible encima de todo: sin ella se podría pulsar Menú mientras carga el anuncio

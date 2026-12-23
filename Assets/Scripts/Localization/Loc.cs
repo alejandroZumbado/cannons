@@ -29,6 +29,20 @@ public static class Loc
         ["menu.no_manager"]       = ("Error: start the game from the Menu scene", "Error: abre el juego desde la escena Menu"),
         // el botón muestra el idioma AL QUE cambia, escrito en ese idioma (lo entiende quien lo busca)
         ["menu.language"]         = ("Español", "English"),
+        // privacidad de anuncios (solo Android con LevelPlay, ver PrivacyConsentDialog)
+        ["menu.privacy"]          = ("Privacy", "Privacidad"),
+        ["privacy.title"]         = ("Your privacy", "Tu privacidad"),
+        ["privacy.body"]          = ("Cannons is free thanks to ads.\n\n" +
+                                     "If you accept, Unity LevelPlay and its ad partners use data from your device (like the advertising ID) to show you personalized ads.\n\n" +
+                                     "If you decline, you will see non-personalized ads and we ask that your data is not sold.\n\n" +
+                                     "You can change your choice anytime with the Privacy button in the menu.",
+                                     "Cannons es gratis gracias a los anuncios.\n\n" +
+                                     "Si aceptas, Unity LevelPlay y sus redes de anuncios usan datos de tu dispositivo (como el ID de publicidad) para mostrarte anuncios personalizados.\n\n" +
+                                     "Si no aceptas, verás anuncios sin personalizar y pedimos que no se vendan tus datos.\n\n" +
+                                     "Puedes cambiar tu elección cuando quieras con el botón Privacidad del menú."),
+        ["privacy.accept"]        = ("Accept", "Aceptar"),
+        ["privacy.decline"]       = ("Decline", "No aceptar"),
+        ["privacy.policy"]        = ("Privacy policy", "Política de privacidad"),
         // partida
         ["game.menu"]             = ("Menu", "Menú"),
         ["game.next"]             = ("Next level", "Siguiente nivel"),
