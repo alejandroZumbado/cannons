@@ -27,7 +27,7 @@ Sin pagos: HTML5 en itch solo admite donaciones, y se dejan apagadas (decisión 
 | Community | Comments |
 | Visibility | **Draft** para probar; luego **Public** |
 | Cover image | `docs/store/graphics/itch/cover_630x500.png` |
-| Screenshots | `docs/store/graphics/itch/shot_*.png` (1280x720) |
+| Screenshots | `docs/store/graphics/itch/shot_1..5_*.png` (1280x720; gameplay y victoria con la UI en español, capítulos sin piratas: si quiere, reemplazarlas por capturas en inglés jugando) |
 | Languages | English, Spanish |
 | Inputs | Mouse, Touchscreen |
 | Accessibility | (ninguna marcada) |
