@@ -8,9 +8,9 @@ using UnityEngine;
 // headless: Unity -batchmode -quit -importPackage <ruta>).
 // Qué hace (idempotente):
 //   1. Borra Assets/CrazySDK/Demo (escenas/scripts de ejemplo, no son del juego).
-//   2. Agrega nuestro GitHub Pages a whitelistedDomains de CrazyGamesSettings:
+//   2. Agrega nuestros otros hosts a whitelistedDomains de CrazyGamesSettings:
 //      el SiteLock del SDK congela el juego en cualquier dominio que no sea de
-//      CrazyGames, y así el mismo build WebGL sirve para probar en Pages.
+//      CrazyGames, y así el mismo build WebGL sirve para Pages e itch.io (12-23).
 //   3. Define CRAZYGAMES_SDK solo para WebGL (PortalSdk/GameStorage usan el SDK;
 //      PC y Android no lo compilan: su Init tira excepción fuera de WebGL).
 // Headless: -executeMethod PortalSetup.RunHeadless
@@ -19,7 +19,10 @@ public static class PortalSetup
     const string SdkFolder = "Assets/CrazySDK";
     const string DemoFolder = "Assets/CrazySDK/Demo";
     const string SettingsPath = "Assets/CrazySDK/Resources/CrazyGamesSettings.asset";
-    const string TestDomain = "alejandrozumbado.github.io";
+    // SiteLock compara por sufijo ("itch.zone" vale para html-classic.itch.zone). itch.io sirve los juegos
+    // HTML5 en un iframe de *.itch.zone (antes *.ssl.hwcdn.net): sin estos, el juego se congela allí.
+    // Agregar aquí cualquier host NUEVO de la versión web antes de subirla.
+    static readonly string[] OtherHosts = { "alejandrozumbado.github.io", "itch.zone", "itch.io", "ssl.hwcdn.net" };
     const string Define = "CRAZYGAMES_SDK";
 
     [MenuItem("Dev/Setup CrazyGames SDK")]
@@ -32,10 +35,10 @@ public static class PortalSetup
         if (AssetDatabase.IsValidFolder(DemoFolder))
             AssetDatabase.DeleteAsset(DemoFolder);
 
-        WhitelistTestDomain();
+        WhitelistOtherHosts();
         AddWebGLDefine();
         AssetDatabase.SaveAssets();
-        Debug.Log($"[PortalSetup] CrazyGames listo: {TestDomain} permitido, {Define} definido para WebGL.");
+        Debug.Log($"[PortalSetup] CrazyGames listo: {string.Join(", ", OtherHosts)} permitidos, {Define} definido para WebGL.");
     }
 
     public static void RunHeadless()
@@ -45,7 +48,7 @@ public static class PortalSetup
     }
 
     // por SerializedObject: así este script compila aunque el SDK no esté importado
-    static void WhitelistTestDomain()
+    static void WhitelistOtherHosts()
     {
         var settings = AssetDatabase.LoadMainAssetAtPath(SettingsPath);
         if (settings == null)
@@ -56,11 +59,15 @@ public static class PortalSetup
         if (list == null || !list.isArray)
             throw new System.InvalidOperationException("CrazyGamesSettings no tiene whitelistedDomains (¿cambió el SDK?).");
 
-        for (int i = 0; i < list.arraySize; i++)
-            if (list.GetArrayElementAtIndex(i).stringValue == TestDomain) return; // ya estaba
-
-        list.arraySize++;
-        list.GetArrayElementAtIndex(list.arraySize - 1).stringValue = TestDomain;
+        foreach (string host in OtherHosts)
+        {
+            bool present = false;
+            for (int i = 0; i < list.arraySize && !present; i++)
+                present = list.GetArrayElementAtIndex(i).stringValue == host;
+            if (present) continue;
+            list.arraySize++;
+            list.GetArrayElementAtIndex(list.arraySize - 1).stringValue = host;
+        }
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(settings);
     }

@@ -1,7 +1,7 @@
 # Cannons — store listing draft (2026-10-08)
 
 Draft for Google Play / CrazyGames. Limits: Play title 30 chars, short description 80, full 4000.
-Facts must match the build: 500 levels, password jump, no ads, no data collected (see privacy.html).
+Facts must match the build: 500 levels, password jump, Android shows LevelPlay ads, web on CrazyGames shows portal ads, itch.io none (see privacy.html).
 UI languages: English + Spanish (since 2026-10-20; auto by browser/system language, toggle in menu).
 
 ## Español
@@ -19,7 +19,7 @@ Cada ronda recibes un cañón nuevo. Colócalo en la columna correcta, muévelo 
 - Partidas cortas: un nivel dura un par de minutos.
 - Fácil de aprender, difícil de dominar: arrastrar y soltar con un dedo o el ratón.
 - Contraseñas para saltar a cualquier nivel desbloqueado.
-- Sin anuncios, sin registro, sin conexión necesaria.
+- Sin registro y sin conexión necesaria para jugar. Gratis con anuncios (Android desde 2026-12-23).
 
 ## English
 
@@ -36,7 +36,7 @@ Every round you get a new cannon. Place it in the right column, move it when the
 - Short sessions: a level takes a couple of minutes.
 - Easy to learn, hard to master: one-finger or mouse drag and drop.
 - Passwords to jump to any unlocked level.
-- No ads, no sign-up, plays offline (mobile/PC builds; on the web it needs the page loaded).
+- No sign-up, plays offline (mobile/PC builds; on the web it needs the page loaded). Free with ads (Android since 2026-12-23; on itch.io: "No ads").
 
 ## Assets still needed (Play)
 - Icon 512x512: `graphics/icon_512.png` (from Assets/UI/iconApp.png, inner square — Play masks it itself).

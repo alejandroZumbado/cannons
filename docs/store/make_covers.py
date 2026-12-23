@@ -3,7 +3,7 @@
 Why: CrazyGames Basic Launch requires 3 covers; we build them locally with PIL
 (no paid AI) from Assets/UI art + the in-game Pirates font, so they can be
 regenerated any time. Run from the repo root: python docs/store/make_covers.py
-Output: docs/store/graphics/crazygames/
+Output: docs/store/graphics/crazygames/ + docs/store/graphics/itch/cover_630x500.png
 """
 import sys
 from pathlib import Path
@@ -92,6 +92,13 @@ def square(icon: Image.Image) -> Image.Image:
     return img
 
 
+def itch_cover(menu: Image.Image) -> Image.Image:
+    # itch.io cover 630x500 (2026-12-23): left part of the landscape cover (title + cannons), same look
+    wide = landscape(menu)
+    crop_w = round(wide.height * 630 / 500)
+    return wide.crop((0, 0, crop_w, wide.height)).resize((630, 500), Image.LANCZOS)
+
+
 def main() -> None:
     menu, icon = load(MENU_ART), load(ICON_ART)
     if not FONT.exists():
@@ -102,6 +109,10 @@ def main() -> None:
                         ("cover_800x800.png", square(icon))):
         image.save(OUT / name, optimize=True)
         print(f"wrote {OUT / name} {image.size}")
+    itch = OUT.parent / "itch"
+    itch.mkdir(parents=True, exist_ok=True)
+    itch_cover(menu).save(itch / "cover_630x500.png", optimize=True)
+    print(f"wrote {itch / 'cover_630x500.png'}")
 
 
 if __name__ == "__main__":
