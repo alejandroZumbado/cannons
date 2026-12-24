@@ -132,8 +132,13 @@ public class CannonManagement : MonoBehaviour
 
     private void OnMouseUp()
     {
+        bool wasGrabbed = manager.DraggedCannon == this; // OnMouseDown pudo ignorarse (fuera de fase)
         manager.SetDragged(null); // siempre, aun fuera de fase: nunca queda "agarrado" de más
-        if (!manager.canDrag) return; // ignora soltar fuera de fase de agarre
+        if (!manager.canDrag || !wasGrabbed) return; // ignora soltar fuera de fase o sin agarre previo
+
+        // Arrastre rápido (12-23, teléfono): si el dedo baja y sube en 1-2 frames, OnMouseDrag puede no
+        // correr nunca y el cañón seguía en el barril al soltar. Se lleva al punto de soltado antes de buscar slot.
+        transform.position = GetMouseOnDragPlane() + mousePosition;
 
         ReceiptCannon targetSlot = manager.FindSlotAt(GetBounds());
 
